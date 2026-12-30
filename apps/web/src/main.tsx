@@ -1,0 +1,11 @@
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import './ui/fonts.css';
+import './ui/rack.css';
+import './ui/motion.css';
+import './ui/home.css';
+import './ui/game.css';
+import { App } from './App.tsx';
+createRoot(document.getElementById('root')!).render(<App />);
+if ('serviceWorker' in navigator && import.meta.env.PROD) addEventListener('load', () => { void navigator.serviceWorker.register('/sw.js').catch(() => {}); });
+void StrictMode;
