@@ -19,7 +19,7 @@
       const el = document.createElementNS(n.namespaceURI, n.localName); let later = null;
       for (const a of n.attributes) {
         const v = val(sc, a.value);
-        if (/^on[a-z]/i.test(a.name)) { if (typeof v !== 'function') throw Error('missing handler ' + a.value); const ev = a.name.slice(2).toLowerCase(); el.addEventListener(ev === 'change' && el.type === 'range' ? 'input' : ev, v); }
+        if (/^on[a-z]/i.test(a.name)) { if (typeof v !== 'function') throw Error('missing handler ' + a.value); const ev = a.name.slice(2).toLowerCase(); const k = ev === 'change' && el.type === 'range' ? 'input' : ev; (el._on ??= {})[k] = v; listen(el, k); }
         else if (a.name === 'checked') el.checked = !!v;
         else if (a.name === 'value' && tag !== 'option') { later = v; el.setAttribute('value', v); }
         else el.setAttribute(a.name, v);
@@ -27,14 +27,28 @@
       build(n, sc, el, kids); if (later != null) el.value = later; out.append(el);
     }
   }
+  const KEEP = ['checked', 'value'];
+  function morph(from, to) {
+    const A = [...from.childNodes], B = [...to.childNodes];
+    B.forEach((n, i) => {
+      const o = A[i]; if (!o) return from.append(n);
+      if (o.nodeType !== n.nodeType || o.nodeName !== n.nodeName) return o.replaceWith(n);
+      if (o.nodeType === 3) { if (o.data !== n.data) o.data = n.data; return; }
+      for (const x of [...o.attributes]) if (!n.hasAttribute(x.name) && x.name !== 'style') o.removeAttribute(x.name);
+      for (const x of n.attributes) if (o.getAttribute(x.name) !== x.value) o.setAttribute(x.name, x.value);
+      for (const k of KEEP) if (k in n && o.localName === 'input' && o[k] !== n[k] && (k === 'checked' || n.hasAttribute('value'))) o[k] = n[k];
+      o._on = n._on; if (n._on) for (const e in n._on) listen(o, e);
+      morph(o, n);
+    });
+    A.slice(B.length).forEach((x) => x.remove());
+  }
+  const listen = (el, ev) => { el._has ??= {}; if (!el._has[ev]) { el._has[ev] = 1; el.addEventListener(ev, (e) => el._on?.[ev]?.(e)); } };
   async function mount(doc, props, host) {
     for (const h of doc.querySelectorAll('helmet > *')) document.head.append(document.importNode(h, true));
     const C = new Function('DCLogic', doc.querySelector('[data-dc-script]').textContent + '\nreturn Component;')(DCLogic), c = new C(props), tpl = doc.querySelector('x-dc');
     const draw = () => {
-      const f = document.activeElement, all = 'button,input,select,a', at = host.contains(f) ? [...host.querySelectorAll(all)].indexOf(f) : -1, top = host.querySelector('.sheet')?.scrollTop;
       const frag = document.createDocumentFragment(), kids = []; build(tpl, c.renderVals(), frag, kids);
-      if (f && f.type === 'range' && at >= 0) { const nf = [...frag.querySelectorAll(all)][at]; f.style.cssText = nf.style.cssText; const o = f.parentElement.querySelector('output'); if (o) o.textContent = f.value; return; }
-      host.replaceChildren(frag); if (at >= 0) host.querySelectorAll(all)[at]?.focus({ preventScroll: true }); if (top) { const s = host.querySelector('.sheet'); if (s) s.scrollTop = top; }
+      morph(host, frag);
       kids.forEach(async ([n, p, el]) => mount(await load(n), p, el));
     };
     c._draw = draw; draw(); c.componentDidMount?.();

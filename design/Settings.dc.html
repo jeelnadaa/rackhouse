@@ -6,6 +6,7 @@
 <title>Rackhouse settings</title>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="./rack.css">
+<link rel="stylesheet" href="./motion.css">
 </head>
 <body>
 <x-dc>
@@ -13,19 +14,19 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil:wght@800;900&amp;family=Instrument+Sans:wght@400;500;600;700&amp;display=swap">
 <style>
 body{margin:0;background:#120f0d}
-.banner{background-image:url(./img/close.jpg)}
+.banner span{background-image:url(./img/close.jpg)}
 </style>
 </helmet>
-<div class="wrap"><div class="rk set" data-open="{{open}}">
+<div class="wrap"><div class="{{rootCls}}" data-open="{{open}}" onPointerDown="{{tap}}">
 <nav class="rail" aria-label="Settings sections">
 <a class="btn quiet" href="{{homeHref}}" style="align-self: flex-start"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2L2 10l8 8"></path></svg>Back to the hall</a>
 <h1 class="stencil" style="font-size: 56px">Settings</h1>
-<div style="display: flex; flex-direction: column; gap: 6px"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="7"><button class="tab" type="button" aria-current="{{t.on}}" onClick="{{t.pick}}"><span>{{t.name}}<small>{{t.sum}}</small></span><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l8 8-8 8"></path></svg></button></sc-for></div>
+<div class="tabs" style="display: flex; flex-direction: column; gap: 6px; --i: {{tabIndex}}"><span class="pill"></span><sc-for list="{{tabs}}" as="t" hint-placeholder-count="7"><button class="tab" type="button" aria-current="{{t.on}}" onClick="{{t.pick}}"><span>{{t.name}}<small>{{t.sum}}</small></span><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l8 8-8 8"></path></svg></button></sc-for></div>
 <p style="margin-top: auto; font-size: 15px; color: var(--dust)">Changes save by themselves, on this device.</p>
 </nav>
-<main class="main">
+<main class="{{mainCls}}">
 <button class="btn quiet back2" type="button" onClick="{{showList}}" style="margin-bottom: 20px"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2L2 10l8 8"></path></svg>All settings</button>
-<sc-if value="{{isGraphics}}" hint-placeholder-val="{{ true }}"><div class="banner" role="img" aria-label="Pool balls on blue cloth, with a chalked cue behind the cue ball"></div></sc-if>
+<sc-if value="{{isGraphics}}" hint-placeholder-val="{{ true }}"><div class="banner" role="img" aria-label="Pool balls on blue cloth, with a chalked cue behind the cue ball"><span></span></div></sc-if>
 <h2 class="stencil" style="font-size: 44px; padding: 12px 0 20px">{{name}}</h2>
 <sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
 <div class="{{r.cls}}">
@@ -39,6 +40,7 @@ body{margin:0;background:#120f0d}
 </sc-for>
 <sc-if value="{{canReset}}" hint-placeholder-val="{{ true }}"><div style="border-top: 1px solid var(--line); padding-top: 24px"><button class="btn quiet" type="button" onClick="{{reset}}"><span>Reset {{name}}</span></button></div></sc-if>
 </main>
+<div class="{{puffCls}}" style="left: {{px}}; top: {{py}}" aria-hidden="true"><sc-for list="{{dust}}" as="p" hint-placeholder-count="0"><i style="--x: {{p.x}}; --y: {{p.y}}; --z: {{p.z}}"></i></sc-for></div>
 </div></div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"homeHref":{"editor":null},"device":{"editor":"enum","options":["computer","phone"],"default":"computer"},"section":{"editor":"enum","options":["","graphics","sound","controls","table","display","access","help"],"default":""},"$preview":{"width":1440,"height":900}}'>
@@ -57,6 +59,10 @@ access: ['Accessibility', [sw('balls', 'Easier-to-tell balls', 'Colours and mark
 help: ['Help', [{ t: 'act', label: 'Controls', hint: 'Every button and gesture.', action: 'Open' }, { t: 'act', label: 'Rules', hint: 'How each of the seven games works.', action: 'Open' }, { t: 'act', label: 'Something went wrong', hint: 'Sends your last shot along with the report.', action: 'Report a problem' }, { t: 'act', k: 'wipe', label: 'Clear my data', hint: (s) => s.wipe ? 'This removes your name, settings and saved tables from this device. It cannot be undone.' : 'Everything Rackhouse has saved on this device.', action: (s) => s.wipe ? 'Yes, clear it' : 'Clear my data' }]]
 };
 const DEFAULTS = (d) => ({ quality: 'Auto', people: d === 'phone' ? 'Off' : 'Full', fps: '60', saver: d === 'phone', master: 80, fx: 90, amb: 50, music: 40, buzz: true, sens: 50, stroke: 'Assisted', chalk: true, hand: 'Right', cam: false, view: d === 'phone' ? 'Top' : 'Eye', room: 'The Rackhouse', tone: 'Tone 3', talk: true, text: 'Medium', units: 'Feet', lang: 'English', hints: d !== 'phone', balls: false, outline: false, motion: false, contrast: false, speak: false, caps: false, wipe: false });
+// Chalk dust at the point of a tap
+const DUST = Array.from({ length: 18 }, (_, i) => { const a = i * 0.349 + (i % 3) * 0.2, r = 34 + (i * 23) % 52; return { x: Math.round(Math.cos(a) * r) + 'px', y: Math.round(Math.sin(a) * r - 8) + 'px', z: (1.2 + (i % 4) * 0.55).toFixed(2) }; });
+const tapDust = (c) => (e) => { if (!e.target.closest('.cask,.btn,.pick,.tab,.x,.seg label,.sw')) return; const b = e.currentTarget.getBoundingClientRect(), k = b.width / e.currentTarget.offsetWidth || 1; c.setState({ dust: (c.state.dust || 0) + 1, dx: (e.clientX - b.left) / k, dy: (e.clientY - b.top) / k }); };
+const dustVals = (s) => ({ dust: s.dust ? DUST : [], puffCls: 'puff ' + (s.dust % 2 ? 'a' : 'b'), px: (s.dx || 0) + 'px', py: (s.dy || 0) + 'px' });
 class Component extends DCLogic {
 constructor(p) { super(p); this.state = { ...DEFAULTS(p.device ?? 'computer'), tab: p.section || 'graphics', open: !!p.section }; }
 renderVals() {
@@ -65,9 +71,9 @@ const sums = { graphics: 'Quality ' + s.quality + ', opponents ' + s.people.toLo
 const rows = SECTIONS[s.tab][1].map((r, i) => ({ id: s.tab + i, label: r.label, hint: val(r.hint), cls: r.t === 'sw' ? 'row sw-row' : (r.options || []).length > 5 && r.t === 'seg' ? 'row full' : 'row', [r.t]: true, val: s[r.k], pct: s[r.k] + '%', action: val(r.action), btn: r.k === 'wipe' && s.wipe ? 'btn warn' : 'btn quiet',
 flip: () => this.setState({ [r.k]: !s[r.k] }), slide: (e) => this.setState({ [r.k]: +e.target.value }), go: () => { if (r.k === 'wipe') this.setState(s.wipe ? DEFAULTS(d) : { wipe: true }); },
 options: (r.options || []).map((o) => { const [label, color] = Array.isArray(o) ? o : [o]; const on = s[r.k] === label; return { label, color, on, ring: on ? '0 0 0 3px #120f0d, 0 0 0 6px #7cc0e8' : 'none', pick: () => this.setState({ [r.k]: label }) }; }) }));
-return { rows, name: SECTIONS[s.tab][0], open: s.open ? 'yes' : 'no', isGraphics: s.tab === 'graphics', canReset: s.tab !== 'help', homeHref: this.props.homeHref ?? 'Main.dc.html', showList: () => this.setState({ open: false }),
+return { rows, ...dustVals(s), tap: tapDust(this), rootCls: 'rk set' + (s.motion ? '' : ' go'), mainCls: 'main ' + (s.turn % 2 ? 'a' : 'b'), tabIndex: Object.keys(SECTIONS).indexOf(s.tab), name: SECTIONS[s.tab][0], open: s.open ? 'yes' : 'no', isGraphics: s.tab === 'graphics', canReset: s.tab !== 'help', homeHref: this.props.homeHref ?? 'Main.dc.html', showList: () => this.setState({ open: false }),
 reset: () => { const f = DEFAULTS(d), n = {}; SECTIONS[s.tab][1].forEach((r) => { if (r.k) n[r.k] = f[r.k]; }); this.setState(n); },
-tabs: Object.keys(SECTIONS).map((k) => ({ name: SECTIONS[k][0], sum: sums[k], on: s.tab === k ? 'true' : 'false', pick: () => this.setState({ tab: k, open: true, wipe: false }) })) };
+tabs: Object.keys(SECTIONS).map((k) => ({ name: SECTIONS[k][0], sum: sums[k], on: s.tab === k ? 'true' : 'false', pick: () => this.setState({ tab: k, open: true, wipe: false, turn: (s.turn || 0) + 1 }) })) };
 }
 }
 </script>

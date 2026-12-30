@@ -2,7 +2,8 @@ import sys,functools,threading,http.server
 from playwright.sync_api import sync_playwright
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a): pass
-srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=sys.argv[1])); threading.Thread(target=srv.serve_forever,daemon=True).start(); U=f'http://127.0.0.1:{srv.server_port}/'
+class Srv(http.server.ThreadingHTTPServer): request_queue_size=128
+srv=Srv(('127.0.0.1',0),functools.partial(H,directory=sys.argv[1])); threading.Thread(target=srv.serve_forever,daemon=True).start(); U=f'http://127.0.0.1:{srv.server_port}/'
 ok=bad=0
 def t(n,c):
     global ok,bad
@@ -13,7 +14,7 @@ with sync_playwright() as p:
     def go(f): pg.goto(U+f+'.dc.html'); pg.wait_for_selector('.rk')
     go('Main')
     for n in ['Play','Friends','Practice','Rooms','Music']:
-        pg.get_by_role('button',name=n,exact=True).click(); t('open '+n,pg.locator('.sheet h2').inner_text().lower()==n.lower()); pg.get_by_role('button',name='Close').click(); t('close '+n,pg.locator('.sheet').count()==0)
+        pg.get_by_role('button',name=n,exact=True).click(); t('open '+n,pg.locator('.sheet h2').inner_text().lower()==n.lower()); pg.get_by_role('button',name='Close').click(); pg.locator('.sheet').wait_for(state='detached',timeout=1000); t('close '+n,True)
     pg.get_by_role('button',name='Play',exact=True).click(); pg.get_by_role('radio',name='Snooker').click(); t('snooker hides table sizes',pg.get_by_role('radio',name='9 ft').count()==0 and '12 ft' in pg.locator('.sheet').inner_text())
     pg.get_by_role('radio',name='Master').click(); t('level changes guideline','guideline on Off' in pg.locator('.sheet').inner_text()); pg.get_by_role('radio',name='Jun').click()
     pg.get_by_role('button',name='Close').click(); t('play now remembers setup','Snooker against Jun, Master' in pg.locator('.now').inner_text())

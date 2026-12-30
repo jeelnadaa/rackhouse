@@ -42,4 +42,5 @@ The full checklist for each part is in [SPEC.md, section 19](SPEC.md#19-build-ph
 - **Tested:** links and tables inside SPEC.md. There is no game code to test yet.
 - Designed the home and settings screens for desktop, tablet and phone. See [design/](design/README.md).
 - Changed the spec so players can aim and shoot from all six views, and described the shooting animation in detail.
-- **Tested the design:** 32 checks of buttons, switches, sliders and links, and 19 layouts from 320 to 1920 px wide. All pass in Chromium. Not tested in Safari or Firefox, or on a real phone.
+- Added movement to the design: lamps switching on, rolling barrels, chalk dust on taps, moving panels and controls, with a pause button and reduced-motion support.
+- **Tested the design:** 32 checks of buttons, switches, sliders and links, 32 checks of movement, and 19 layouts from 320 to 1920 px wide. All pass in Chromium. Animation holds 60 frames per second on an idle machine. It fell to 20–30 while the machine was busy and drawing without a graphics card. Not tested in Safari or Firefox, or on a real phone.
