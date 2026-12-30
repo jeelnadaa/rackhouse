@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rackhouse settings</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./rack.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil:wght@800;900&amp;family=Instrument+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#120f0d}
+.banner{background-image:url(./img/close.jpg)}
+</style>
+</helmet>
+<div class="wrap"><div class="rk set" data-open="{{open}}">
+<nav class="rail" aria-label="Settings sections">
+<a class="btn quiet" href="{{homeHref}}" style="align-self: flex-start"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2L2 10l8 8"></path></svg>Back to the hall</a>
+<h1 class="stencil" style="font-size: 56px">Settings</h1>
+<div style="display: flex; flex-direction: column; gap: 6px"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="7"><button class="tab" type="button" aria-current="{{t.on}}" onClick="{{t.pick}}"><span>{{t.name}}<small>{{t.sum}}</small></span><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l8 8-8 8"></path></svg></button></sc-for></div>
+<p style="margin-top: auto; font-size: 15px; color: var(--dust)">Changes save by themselves, on this device.</p>
+</nav>
+<main class="main">
+<button class="btn quiet back2" type="button" onClick="{{showList}}" style="margin-bottom: 20px"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2L2 10l8 8"></path></svg>All settings</button>
+<sc-if value="{{isGraphics}}" hint-placeholder-val="{{ true }}"><div class="banner" role="img" aria-label="Pool balls on blue cloth, with a chalked cue behind the cue ball"></div></sc-if>
+<h2 class="stencil" style="font-size: 44px; padding: 12px 0 20px">{{name}}</h2>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+<div class="{{r.cls}}">
+<div><strong id="{{r.id}}">{{r.label}}</strong><p>{{r.hint}}</p></div>
+<sc-if value="{{r.seg}}" hint-placeholder-val="{{ true }}"><div class="seg" role="radiogroup" aria-labelledby="{{r.id}}"><sc-for list="{{r.options}}" as="o" hint-placeholder-count="3"><label><input type="radio" name="{{r.id}}" checked="{{o.on}}" onChange="{{o.pick}}"><span>{{o.label}}</span></label></sc-for></div></sc-if>
+<sc-if value="{{r.sw}}" hint-placeholder-val="{{ false }}"><label class="sw"><input type="checkbox" role="switch" aria-labelledby="{{r.id}}" checked="{{r.val}}" onChange="{{r.flip}}"><i></i></label></sc-if>
+<sc-if value="{{r.sl}}" hint-placeholder-val="{{ false }}"><div class="wide"><input class="sl" type="range" min="0" max="100" aria-labelledby="{{r.id}}" value="{{r.val}}" onChange="{{r.slide}}" style="--v: {{r.pct}}"><output>{{r.val}}</output></div></sc-if>
+<sc-if value="{{r.tone}}" hint-placeholder-val="{{ false }}"><div class="seg" role="radiogroup" aria-labelledby="{{r.id}}"><sc-for list="{{r.options}}" as="o" hint-placeholder-count="6"><label><input type="radio" name="{{r.id}}" aria-label="{{o.label}}" checked="{{o.on}}" onChange="{{o.pick}}"><span style="width: 48px; height: 48px; padding: 0; border-radius: 50%; background: {{o.color}}; box-shadow: {{o.ring}}"></span></label></sc-for></div></sc-if>
+<sc-if value="{{r.act}}" hint-placeholder-val="{{ false }}"><button class="{{r.btn}}" type="button" onClick="{{r.go}}">{{r.action}}</button></sc-if>
+</div>
+</sc-for>
+<sc-if value="{{canReset}}" hint-placeholder-val="{{ true }}"><div style="border-top: 1px solid var(--line); padding-top: 24px"><button class="btn quiet" type="button" onClick="{{reset}}"><span>Reset {{name}}</span></button></div></sc-if>
+</main>
+</div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"homeHref":{"editor":null},"device":{"editor":"enum","options":["computer","phone"],"default":"computer"},"section":{"editor":"enum","options":["","graphics","sound","controls","table","display","access","help"],"default":""},"$preview":{"width":1440,"height":900}}'>
+const seg = (k, label, hint, ...options) => ({ t: 'seg', k, label, hint, options });
+const sw = (k, label, hint) => ({ t: 'sw', k, label, hint });
+const sl = (k, label, hint) => ({ t: 'sl', k, label, hint });
+const SECTIONS = {
+graphics: ['Graphics', [seg('quality', 'Quality', (s, d) => s.quality === 'Auto' ? 'Set to ' + (d === 'phone' ? 'Low' : 'High') + ' for this ' + d + '.' : 'Stays on ' + s.quality + ' until you change it.', 'Auto', 'Low', 'Medium', 'High'),
+seg('people', 'Opponents', (s) => ({ Off: 'You still see their cue move. Nothing extra to download.', Simple: 'Lighter figures. Up to 1.5 MB each.', Full: 'Detailed figures. Up to 1.5 MB each.' })[s.people], 'Off', 'Simple', 'Full'),
+seg('fps', 'Frame limit', 'Lower uses less battery.', '30', '60', 'No limit'), sw('saver', 'Battery saver', 'Slows drawing when nothing is moving.')]],
+sound: ['Sound', [sl('master', 'Everything', 'Overall volume.'), sl('fx', 'Table', 'Cue, balls, cushions and pockets.'), sl('amb', 'Room', 'Voices, glasses, rain and city noise.'), sl('music', 'Jukebox', 'Music in the room.'), sw('buzz', 'Vibration', 'A short pulse when you strike the ball.')]],
+controls: ['Controls', [sl('sens', 'Aim speed', 'How far the cue turns when you drag.'), seg('stroke', 'Stroke', (s) => s.stroke === 'Assisted' ? 'Pull back and release. The ball goes where you aimed.' : 'Push the cue yourself. A crooked push sends the ball off line.', 'Assisted', 'Real stroke'), sw('chalk', 'Chalk for me', 'Keeps the tip chalked so you miscue less.'), seg('hand', 'Playing hand', 'Moves the on-screen controls to suit.', 'Left', 'Right'), seg('view', 'Starting view', 'You can aim and shoot from every view, and switch any time.', 'Eye', 'Standing', 'Top', 'Side', 'Corner', 'Free'), sw('cam', 'Keep my camera', 'Stops the view moving by itself after a shot.')]],
+table: ['Table', [seg('room', 'Room', 'Where you play.', 'The Rackhouse', 'Corner Bar', 'Basement', 'Arena', 'Rooftop', 'Snooker Club'), { t: 'tone', k: 'tone', label: 'Your hand', hint: 'The hand you see holding the cue.', options: [['Tone 1', '#f3d3bb'], ['Tone 2', '#dfb08c'], ['Tone 3', '#bf8760'], ['Tone 4', '#94603f'], ['Tone 5', '#6a402a'], ['Tone 6', '#43291d']] }, sw('talk', 'Opponents talk', 'A short line now and then.')]],
+display: ['Display', [seg('text', 'Text size', 'Changes menus and messages.', 'Small', 'Medium', 'Large'), seg('units', 'Units', 'For table sizes and distances.', 'Feet', 'Metres'), seg('lang', 'Language', 'More to come.', 'English'), sw('hints', 'Show key hints', 'The small keyboard labels during a game.')]],
+access: ['Accessibility', [sw('balls', 'Easier-to-tell balls', 'Colours and marks that work for colour-blind players.'), sw('outline', 'Outline balls I can hit', 'A ring around every legal target.'), sw('motion', 'Reduce motion', 'Cameras cut instead of sweeping.'), sw('contrast', 'High contrast', 'Stronger text and edges.'), sw('speak', 'Read rulings aloud', 'Speaks fouls, scores and whose turn it is.'), sw('caps', 'Sound captions', 'Shows important sounds as text.')]],
+help: ['Help', [{ t: 'act', label: 'Controls', hint: 'Every button and gesture.', action: 'Open' }, { t: 'act', label: 'Rules', hint: 'How each of the seven games works.', action: 'Open' }, { t: 'act', label: 'Something went wrong', hint: 'Sends your last shot along with the report.', action: 'Report a problem' }, { t: 'act', k: 'wipe', label: 'Clear my data', hint: (s) => s.wipe ? 'This removes your name, settings and saved tables from this device. It cannot be undone.' : 'Everything Rackhouse has saved on this device.', action: (s) => s.wipe ? 'Yes, clear it' : 'Clear my data' }]]
+};
+const DEFAULTS = (d) => ({ quality: 'Auto', people: d === 'phone' ? 'Off' : 'Full', fps: '60', saver: d === 'phone', master: 80, fx: 90, amb: 50, music: 40, buzz: true, sens: 50, stroke: 'Assisted', chalk: true, hand: 'Right', cam: false, view: d === 'phone' ? 'Top' : 'Eye', room: 'The Rackhouse', tone: 'Tone 3', talk: true, text: 'Medium', units: 'Feet', lang: 'English', hints: d !== 'phone', balls: false, outline: false, motion: false, contrast: false, speak: false, caps: false, wipe: false });
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { ...DEFAULTS(p.device ?? 'computer'), tab: p.section || 'graphics', open: !!p.section }; }
+renderVals() {
+const s = this.state, d = this.props.device ?? 'computer', val = (x) => typeof x === 'function' ? x(s, d) : x;
+const sums = { graphics: 'Quality ' + s.quality + ', opponents ' + s.people.toLowerCase(), sound: 'Volume ' + s.master, controls: s.stroke + ', ' + s.hand.toLowerCase() + '-handed', table: s.room, display: s.lang + ', ' + s.text.toLowerCase() + ' text', access: ['balls', 'outline', 'motion', 'contrast', 'speak', 'caps'].filter((k) => s[k]).length + ' of 6 on', help: 'Controls, rules, reports' };
+const rows = SECTIONS[s.tab][1].map((r, i) => ({ id: s.tab + i, label: r.label, hint: val(r.hint), cls: r.t === 'sw' ? 'row sw-row' : (r.options || []).length > 5 && r.t === 'seg' ? 'row full' : 'row', [r.t]: true, val: s[r.k], pct: s[r.k] + '%', action: val(r.action), btn: r.k === 'wipe' && s.wipe ? 'btn warn' : 'btn quiet',
+flip: () => this.setState({ [r.k]: !s[r.k] }), slide: (e) => this.setState({ [r.k]: +e.target.value }), go: () => { if (r.k === 'wipe') this.setState(s.wipe ? DEFAULTS(d) : { wipe: true }); },
+options: (r.options || []).map((o) => { const [label, color] = Array.isArray(o) ? o : [o]; const on = s[r.k] === label; return { label, color, on, ring: on ? '0 0 0 3px #120f0d, 0 0 0 6px #7cc0e8' : 'none', pick: () => this.setState({ [r.k]: label }) }; }) }));
+return { rows, name: SECTIONS[s.tab][0], open: s.open ? 'yes' : 'no', isGraphics: s.tab === 'graphics', canReset: s.tab !== 'help', homeHref: this.props.homeHref ?? 'Main.dc.html', showList: () => this.setState({ open: false }),
+reset: () => { const f = DEFAULTS(d), n = {}; SECTIONS[s.tab][1].forEach((r) => { if (r.k) n[r.k] = f[r.k]; }); this.setState(n); },
+tabs: Object.keys(SECTIONS).map((k) => ({ name: SECTIONS[k][0], sum: sums[k], on: s.tab === k ? 'true' : 'false', pick: () => this.setState({ tab: k, open: true, wipe: false }) })) };
+}
+}
+</script>
+</body>
+</html>

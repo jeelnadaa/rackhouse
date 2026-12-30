@@ -8,6 +8,8 @@
 | Part | State |
 |---|---|
 | Planning and spec | Done |
+| Design: home and settings | First version done, waiting for feedback |
+| Design: gameplay screen | Placeholder only |
 | **Phase 1: The table** | |
 | 1A. Physics | Not started |
 | 1B. Playing a shot | Not started |
@@ -37,4 +39,7 @@ The full checklist for each part is in [SPEC.md, section 19](SPEC.md#19-build-ph
 - Wrote SPEC.md: three build phases and a polish phase.
 - Chose the name Rackhouse.
 - Added AGENTS.md, PROGRESS.md and README.md.
-- **Tested:** links and tables inside SPEC.md. There is no code to test yet.
+- **Tested:** links and tables inside SPEC.md. There is no game code to test yet.
+- Designed the home and settings screens for desktop, tablet and phone. See [design/](design/README.md).
+- Changed the spec so players can aim and shoot from all six views, and described the shooting animation in detail.
+- **Tested the design:** 32 checks of buttons, switches, sliders and links, and 19 layouts from 320 to 1920 px wide. All pass in Chromium. Not tested in Safari or Firefox, or on a real phone.

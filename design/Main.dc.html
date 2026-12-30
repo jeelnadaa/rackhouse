@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rackhouse home</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./rack.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil:wght@800;900&amp;family=Instrument+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#120f0d}
+.stage{background-image:url(./img/wide.jpg)}
+@container (max-width:820px){.stage{background-image:url(./img/phone.jpg)}}
+</style>
+</helmet>
+<div class="wrap"><div class="rk home">
+<div class="stage">
+<h1 class="stencil sign">Rackhouse</h1>
+<sc-for list="{{casks}}" as="c" hint-placeholder-count="5"><button class="stencil cask" type="button" style="left: {{c.x}}; top: {{c.y}}; width: {{c.w}}" aria-expanded="{{c.on}}" onClick="{{c.open}}"><img src="./img/head.webp" alt=""><b>{{c.label}}</b></button></sc-for>
+<a class="stencil cask" href="{{settingsHref}}" style="left: 24.71%; top: 73.97%; width: 11.44%"><img src="./img/head.webp" alt=""><b>Settings</b></a>
+</div>
+<div class="quick">
+<form onSubmit="{{stop}}"><label style="display: flex; flex: 1; min-width: 0"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Party code</span><input class="field code" style="width: 100%; max-width: 220px" maxlength="6" placeholder="Party code" autocomplete="off"></label><a class="btn quiet" href="{{tableHref}}">Join</a></form>
+<a class="btn now" href="{{tableHref}}"><span><strong class="stencil">Play now</strong>{{summary}}</span></a>
+</div>
+<sc-if value="{{panel}}" hint-placeholder-val="{{ false }}">
+<section class="sheet" aria-label="{{title}}">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px"><h2 class="stencil" style="font-size: 46px">{{title}}</h2><button class="x" type="button" aria-label="Close" onClick="{{close}}"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"></path></svg></button></div>
+<sc-if value="{{isPlay}}" hint-placeholder-val="{{ false }}">
+<sc-for list="{{playGroups}}" as="g" hint-placeholder-count="4"><fieldset class="seg"><legend class="lab">{{g.label}}</legend><sc-for list="{{g.options}}" as="o" hint-placeholder-count="4"><label><input type="radio" name="{{g.id}}" checked="{{o.on}}" onChange="{{o.pick}}"><span>{{o.label}}</span></label></sc-for></fieldset></sc-for>
+<p style="color: var(--dust)">{{note}}</p>
+<a class="btn cta" href="{{tableHref}}">Rack up</a>
+</sc-if>
+<sc-if value="{{isFriends}}" hint-placeholder-val="{{ false }}">
+<p>Start a party and send the link. Up to 8 people can play, and nobody needs an account.</p>
+<label><span class="lab" style="display: block">Your name</span><input class="field" style="width: 100%" maxlength="16" placeholder="What friends will see" autocomplete="nickname"></label>
+<a class="btn" href="{{tableHref}}">Start a party</a>
+<div style="border-top: 1px solid var(--line); padding-top: 24px"><label><span class="lab" style="display: block">Got a code from a friend?</span><input class="field code" style="width: 100%" maxlength="6" placeholder="6 letters or numbers" autocomplete="off"></label><a class="btn quiet" href="{{tableHref}}" style="width: 100%; margin-top: 10px">Join their party</a></div>
+</sc-if>
+<sc-if value="{{isPractice}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<a class="pick" href="{{tableHref}}"><span><strong>Sandbox</strong><small>Put any ball anywhere. Undo any shot.</small></span></a>
+<a class="pick" href="{{tableHref}}"><span><strong>Fun Table</strong><small>Build with bridges, slides, loops and windmills.</small></span></a>
+<a class="pick" href="{{tableHref}}"><span><strong>Lessons</strong><small>Seven short courses, from first pot to jump shots.</small></span></a>
+<a class="pick" href="{{tableHref}}"><span><strong>Drills</strong><small>Repeat one kind of shot, ten tries at a time.</small></span></a>
+<a class="pick" href="{{tableHref}}"><span><strong>Trick shots</strong><small>Set-ups with a goal to reach.</small></span></a>
+</div>
+</sc-if>
+<sc-if value="{{isRooms}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px"><sc-for list="{{rooms}}" as="r" hint-placeholder-count="6"><button class="pick" type="button" aria-pressed="{{r.on}}" onClick="{{r.pick}}"><span><strong>{{r.name}}</strong><small>{{r.mood}}</small></span><sc-if value="{{r.on}}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; font-weight: 600; color: var(--blue); white-space: nowrap">You're here</span></sc-if></button></sc-for></div>
+</sc-if>
+<sc-if value="{{isMusic}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px"><sc-for list="{{tracks}}" as="t" hint-placeholder-count="4"><button class="pick" type="button" aria-pressed="{{t.on}}" onClick="{{t.pick}}"><span><strong>{{t.name}}</strong><small>{{t.mood}}</small></span></button></sc-for></div>
+<label><span class="lab" style="display: block">Jukebox volume</span><input class="sl" type="range" min="0" max="100" value="{{vol}}" onChange="{{setVol}}" style="--v: {{volPct}}"></label>
+</sc-if>
+</section>
+</sc-if>
+</div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"settingsHref":{"editor":null},"tableHref":{"editor":null},"open":{"editor":"enum","options":["none","play","friends","practice","rooms","music"],"default":"none"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { panel: p.open && p.open !== 'none' ? p.open : '', mode: '8-ball', foe: 'AI player', who: 'Silas', level: 'Club', size: '9 ft', room: 'The Rackhouse', track: 'Slow blues', vol: 40 }; }
+renderVals() {
+const s = this.state, set = (k, v) => () => this.setState({ [k]: v });
+const casks = [['play', 'Play', 6.94, 22.42, 12.1], ['friends', 'Friends', 23.24, 22.42, 12.1], ['practice', 'Practice', 8.16, 48.93, 11.76], ['rooms', 'Rooms', 23.99, 48.93, 11.76], ['music', 'Music', 9.32, 73.97, 11.44]]
+.map(([id, label, x, y, w]) => ({ label, x: x + '%', y: y + '%', w: w + '%', on: s.panel === id ? 'true' : 'false', open: () => this.setState({ panel: s.panel === id ? '' : id }) }));
+const group = (id, label, list) => ({ id, label, options: list.map((v) => ({ label: v, on: s[id] === v, pick: set(id, v) })) });
+const ai = s.foe === 'AI player', snooker = s.mode === 'Snooker';
+const guide = { Rookie: 'Extended', Casual: 'Full', Club: 'Short', Pro: 'Contact only', Master: 'Off' }[s.level];
+const style = { Nora: 'patient and safe', Tico: 'huge break, loose position', Priya: 'plays by the book', Ace: 'loves a flashy shot', Silas: 'slow, clever, good at banks', Jun: 'fast and fearless' }[s.who];
+const playGroups = [group('mode', 'Game', ['8-ball', '9-ball', '10-ball', 'Straight pool', 'Snooker', 'Cutthroat', 'Killer']), group('foe', 'Against', ['AI player', 'Someone here'])];
+if (ai) playGroups.push(group('who', 'Who', ['Nora', 'Tico', 'Priya', 'Ace', 'Silas', 'Jun']), group('level', 'How good', ['Rookie', 'Casual', 'Club', 'Pro', 'Master']));
+if (!snooker) playGroups.push(group('size', 'Table', ['7 ft', '8 ft', '9 ft']));
+const rooms = [['The Rackhouse', 'Barrels, copper and warm lamps'], ['Corner Bar', 'Neon, jukebox, worn table'], ['Basement', 'Home table, string lights, sofa'], ['Arena', 'Spotlights and a quiet crowd'], ['Rooftop', 'Open air above the city'], ['Snooker Club', 'Wood panels, green shades']].map(([name, mood]) => ({ name, mood, on: s.room === name, pick: set('room', name) }));
+const tracks = [['Slow blues', 'Guitar and brushed drums'], ['Late jazz', 'Piano, bass, not much else'], ['Soul and organ', 'A little livelier'], ['Off', 'Just the room and the balls']].map(([name, mood]) => ({ name, mood, on: s.track === name, pick: set('track', name) }));
+return { casks, playGroups, rooms, tracks, panel: !!s.panel, title: { play: 'Play', friends: 'Friends', practice: 'Practice', rooms: 'Rooms', music: 'Music' }[s.panel] || '',
+isPlay: s.panel === 'play', isFriends: s.panel === 'friends', isPractice: s.panel === 'practice', isRooms: s.panel === 'rooms', isMusic: s.panel === 'music',
+close: set('panel', ''), stop: (e) => e.preventDefault(), summary: ai ? s.mode + ' against ' + s.who + ', ' + s.level : s.mode + ', taking turns here',
+note: (ai ? s.who + ': ' + style + '. The ' + s.level + ' level starts with the guideline on ' + guide + '.' : 'Pass the device after each turn.') + (snooker ? ' Snooker uses the 12 ft table.' : ''),
+vol: s.vol, volPct: s.vol + '%', setVol: (e) => this.setState({ vol: +e.target.value }), settingsHref: this.props.settingsHref ?? 'Settings.dc.html', tableHref: this.props.tableHref ?? 'Table.dc.html' };
+}
+}
+</script>
+</body>
+</html>

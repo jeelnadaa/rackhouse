@@ -2,7 +2,9 @@
 
 A realistic pool game that opens in any browser, made for playing with friends.
 
-> **Status:** planning is finished and no code has been written yet. There is nothing to run today. See [PROGRESS.md](PROGRESS.md).
+![Home screen design](design/screenshots/home.jpg)
+
+> **Status:** planning is finished and the home and settings screens are designed. No game code has been written yet, so there is nothing to play today. The picture above is a design. See [PROGRESS.md](PROGRESS.md).
 
 ## What it will be
 
@@ -16,7 +18,9 @@ A realistic pool game that opens in any browser, made for playing with friends.
 
 ## Running it
 
-Not available yet. Setup, run and test commands will be added here with the first code.
+The game is not available yet. Setup, run and test commands will be added here with the first code.
+
+To look at the screen designs, see [design/README.md](design/README.md).
 
 ## Documents
 
@@ -24,4 +28,5 @@ Not available yet. Setup, run and test commands will be added here with the firs
 |---|---|
 | [SPEC.md](SPEC.md) | The full design and build phases |
 | [PROGRESS.md](PROGRESS.md) | What is done, what is next, known problems |
+| [design/](design/README.md) | Screen designs, pictures and how they were made |
 | [AGENTS.md](AGENTS.md) | Rules for anyone, or any AI, working on this |

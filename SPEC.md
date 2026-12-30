@@ -86,15 +86,15 @@ A pool game where the balls behave like real balls, the table looks like a real 
 
 ## 3. Screens and flow
 
-**The home screen is the hall itself.** You stand in the room and walk or tap to a table or the jukebox. A plain menu bar along the bottom reaches everything in one tap, so nobody has to walk. Low quality uses a still view of the room.
+**The home screen is the hall itself.** You stand in the room and walk or tap to a table or the jukebox. The menu is a rack of six barrels beside the table, with Play, Friends, Practice, Rooms, Music and Settings stencilled on the heads. Everything is one tap away, so nobody has to walk. **Play now** and a party code box sit at the bottom. Low quality uses a still view of the room. The agreed look is in [design/](design/README.md).
 
 ```
 Home
  ├─ Play now ......... resumes the last-used setup (default: 8-ball vs AI)
  ├─ Play ............. mode → opponent (AI / same device / online) → table and rules → match
- ├─ Party ............ create or join by code → lobby → match → back to lobby
+ ├─ Friends .......... create or join by code → lobby → match → back to lobby
  ├─ Practice ......... sandbox / lessons / drills / challenges
- ├─ Jukebox .......... music
+ ├─ Music ............ music
  ├─ Rooms ............ move to another room
  └─ Settings
 ```
@@ -323,7 +323,8 @@ Each cue has one fixed design, so players can tell the four apart at a glance.
 | Fast-forward | Hold on-screen button | Hold F |
 | Watch the last shot again | Replay button | T |
 | Move the cue ball (in hand) | Drag it, with a magnifier above the finger | Drag it |
-| Camera | Camera button, pinch, two-finger drag | 1–6, scroll wheel, right-drag |
+| Change view | View button, or swipe across it | 1–6 |
+| Move the camera | Two-finger drag, pinch | Right-drag, scroll wheel |
 
 - Touch targets are at least 44 px. The finger must never cover the ball being aimed at.
 - Phones work in both landscape and portrait. In portrait the table runs up the screen.
@@ -374,18 +375,29 @@ The guideline is **calculated by the real simulation** using the current power, 
 
 ## 8. Cameras
 
-| # | Camera | Use |
-|---|---|---|
-| 1 | **Aim** | Behind the cue, low. Default |
-| 2 | **Top-down** | Whole table. Best for planning and for small phones |
-| 3 | **Orbit** | Free movement around the table |
-| 4 | **Broadcast** | Raised end-of-table view, as on TV |
-| 5 | **Follow** | Tracks the cue ball or object ball during the shot |
-| 6 | **Pocket** | Looks out from the called pocket |
+**You can aim and shoot from every one of these views.** No view is only for looking. Switching never changes the aim, spin, power or tilt already set.
 
-- By default the view is Aim while aiming, easing to Broadcast as balls spread, then back. "Keep my camera" turns this off.
-- Cameras never enter walls, lamps or the table.
-- **Replays:** any shot can be replayed from any camera at 1×, 0.5× or 0.25×. The game offers one automatically for winning shots, long pots and multi-cushion shots, and it can always be skipped.
+| # | View | What you see | How aiming works there |
+|---|---|---|---|
+| 1 | **Eye** (default) | Down behind the cue, eyes just above it | Drag sideways to turn the cue. Best for the line of the shot |
+| 2 | **Standing** | Behind the cue at standing height, looking down the table | Same as Eye, with more of the table in view |
+| 3 | **Top** | The whole table from straight above | Point at where the cue ball should go, or drag around it. Best for planning and small phones |
+| 4 | **Side** | Low beside the cue ball, looking across the shot | Drag to turn. Best for judging draw, follow and jump shots |
+| 5 | **Corner** | Raised view from a corner, as on TV | Point at a ball or pocket to aim, then fine-tune |
+| 6 | **Free** | Anywhere you move the camera around the table | One finger or left-drag aims. Two fingers or right-drag moves the camera |
+
+**The same in every view**
+- Spin, tilt, power, fine aim, chalk, ball in hand and calling a pocket all work, by touch and by mouse.
+- The guideline and ghost ball are drawn correctly for that view, at the level chosen in [section 7](#7-guidelines).
+- The view can be changed at any time before the strike, even halfway through aiming. Phones start in Top and larger screens in Eye. Players can choose their own starting view in Settings.
+- The same input gives exactly the same shot. The view never affects the physics.
+
+**After the strike**
+- The view stays where it is, or moves to one of two watching views: **Follow**, which tracks a ball, or **Pocket**, which looks out from the called pocket. "Keep my camera" stops all automatic movement.
+- When the balls stop, the camera returns to the view the player last shot from.
+
+- Cameras never enter walls, lamps or the table. If the cue, a hand or an opponent would block the shot, it fades.
+- **Replays:** any shot can be replayed from any view at 1×, 0.5× or 0.25×. The game offers one automatically for winning shots, long pots and multi-cushion shots, and it can always be skipped.
 - With reduced motion on, cameras cut instead of sweeping.
 
 ### 8.1 Replay studio
@@ -488,7 +500,16 @@ Marks never affect how balls roll. Low quality keeps items 1, 2 and 6 and a simp
 
 ### 9.6 Animation
 
-- **Cue:** practice strokes, pull-back, strike, follow-through, slight shaft flex on hard hits, lifting to elevate
+- **Shooting:** one continuous movement, the same shot seen from any view ([section 8](#8-cameras)):
+  1. **Settle:** the bridge hand lands on the cloth and the cue comes level.
+  2. **Practice strokes:** small movements that follow the player's own power control.
+  3. **Pull-back:** distance matches the power chosen.
+  4. **Strike:** speed matches the shot. The tip meets the ball at the exact spot picked for spin, on the exact frame the physics starts.
+  5. **Follow-through:** long and smooth for follow, short for stop, a quick snap back for draw.
+  6. **Stand up:** the hand lifts and the cue clears the table before any ball can reach it.
+- **Shots with their own movement:** break (longer, harder, body rising), jump (steep cue, short jab), massé (near-upright cue, raised bridge), rail shots (hand on the wood), stretched shots (mechanical bridge), and miscue (tip skids off).
+- **In Top view** the cue, shadow and pull-back stay clearly visible from above. **In Side view** the tip height on the ball can be seen.
+- **Cue:** slight shaft flex on hard hits, lifting to elevate
 - **Chalk:** everything in [9.4](#94-chalk)
 - **Hands and people:** everything in [9.5](#95-people-and-hands)
 - **Balls:** roll, slide, jump, land, curve, spin in place, rattle in the jaws, drop, and roll along the return
@@ -1075,7 +1096,9 @@ Each phase ends with something complete and playable. A phase is finished only w
 - [ ] Aim, fine aim, power, spin and elevation on touch and mouse
 - [ ] Ball in hand
 - [ ] All five guideline levels
-- [ ] All six cameras and basic replay
+- [ ] All six views, with aiming and shooting working fully in each, by touch and by mouse
+- [ ] Follow and Pocket watching views, and basic replay
+- [ ] Full shooting animation in every view, including break, jump, massé, rail and miscue
 - [ ] Cue, rack and pocket animation, with realistic bridge hands
 - [ ] All chalk effects in [9.4](#94-chalk)
 - [ ] First side-by-side comparison with the visual reference
@@ -1097,6 +1120,8 @@ Each phase ends with something complete and playable. A phase is finished only w
 - Full 8-ball and 9-ball matches can be completed, with every rule in 11.2 and 11.3 covered by a test
 - A new player makes a legal shot within 60 s of opening the site, without help
 - A player can jump a ball and curve around one, on touch and on mouse
+- The same recorded inputs, played from all six views, give identical results
+- A player can finish a full rack in each view without switching
 - The table, balls, chalk and hands pass the comparison in [9.1](#91-visual-reference)
 
 ### Phase 2: The opponents and the pool hall
@@ -1256,7 +1281,8 @@ None of these blocks Phase 1.
 | Looks good, real environment and animation | 9, 10 |
 | Multiple modes | 11 |
 | Multiple backgrounds | 9.3 |
-| Multiple camera angles | 8 |
+| Multiple camera angles, with aiming and shooting from each | 8 |
+| Shooting animations | 9.6 |
 | Practice sandbox | 14.1 |
 | Teaching mode | 14.2–14.4 |
 | Multiple table sizes and types | 5 |
@@ -1304,7 +1330,7 @@ Every feature found on playpoolwith.me, and where Rackhouse covers it. Skins and
 | Spin, cue elevation, jump and curve | Yes | 4.8, 6 |
 | Chalk that wears off and affects miscues | Yes, with fuller effects | 4.4, 9.4 |
 | Safety and push out | Yes | 11.2, 11.3 |
-| Walk around the table, crouch, look about | Yes. Camera height replaces crouch | 6.2, 8 |
+| Walk around the table, crouch, look about | Yes. Eye and Standing views replace crouch | 6.2, 8 |
 | Overhead view | Yes | 8 |
 | Walkable bar as the menu | Yes | 3 |
 | Cellar bar and rooftop | Six rooms | 9.3 |
