@@ -14,6 +14,7 @@ export interface BallState { id: number; pos: Vec3; vel: Vec3; spin: Vec3; motio
 export interface Segment { ball: number; t: number; motion: number; p: [number, number, number]; v: [number, number, number]; w: [number, number, number] }
 export type ShotEvent =
   | { type: 'ball'; t: number; a: number; b: number; speed: number; x: number; y: number }
+  | { type: 'bell' | 'hoop' | 'spring'; t: number; ball: number; x: number } // Fun Table only
   | { type: 'cushion'; t: number; ball: number; rail: number; jaw: boolean; speed: number; x: number; y: number }
   | { type: 'pocket'; t: number; ball: number; pocket: number; speed: number }
   | { type: 'off'; t: number; ball: number }
@@ -74,7 +75,7 @@ export function advance(b: Omit<B, 'id' | 't' | 'end' | 'hole'>, d: number, tb: 
 }
 
 /** The slate pushes up on a ball. jn is the impulse divided by mass. Cloth friction acts during the hit. */
-function slatePush(b: B, jn: number, tb: Table): void {
+function slatePush(b: Pick<B, 'vx' | 'vy' | 'wx' | 'wy' | 'wz'>, jn: number, tb: Table): void {
   const R = tb.ballR, ux = b.vx - R * b.wy, uy = b.vy + R * b.wx, u = Math.sqrt(ux * ux + uy * uy);
   if (u < 1e-9) return;
   let jt = tb.muSlide * jn; const stick = (2 * u) / 7; if (jt > stick) jt = stick;
@@ -114,7 +115,7 @@ function hitBalls(a: B, b: B, tb: Table): number {
   return vn;
 }
 
-function hitCushion(b: B, hx: number, hy: number, tb: Table, jaw: boolean): number {
+export function hitCushion(b: Pick<B, 'm' | 'z' | 'vx' | 'vy' | 'vz' | 'wx' | 'wy' | 'wz'>, hx: number, hy: number, tb: Table, jaw: boolean): number {
   const R = tb.ballR;
   let nz = b.m === FALL ? 0 : (b.z + R - tb.noseH) / R; if (nz > 0.95) nz = 0.95; // inside a pocket the jaw is a plain wall
   const f = Math.sqrt(1 - nz * nz), nx = hx * f, ny = hy * f;

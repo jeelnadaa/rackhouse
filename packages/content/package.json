@@ -5,6 +5,7 @@
   "type": "module",
   "exports": "./src/index.ts",
   "dependencies": {
-    "@rackhouse/physics": "workspace:*"
+    "@rackhouse/physics": "workspace:*",
+    "@rackhouse/rules": "workspace:*"
   }
 }

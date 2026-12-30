@@ -9,7 +9,7 @@ import { playShot, type ShotInput } from '@rackhouse/physics';
 import { canPlace, legalTargets, needsCall, tableFor, type MatchState } from '@rackhouse/rules';
 import { decide, think } from '@rackhouse/ai';
 import { cleanName, type Party, type ToClient, type ToServer } from '@rackhouse/shared';
-import { startServer, type Options, type Running } from '../src/server.ts';
+import { startServer, type Options } from '../src/server.ts';
 
 const open: { stop(): Promise<void> }[] = []; const dirs: string[] = [];
 const brain = { think: async (s: MatchState, o: object) => think(s, o as never), decide: async (s: MatchState, o: object) => decide(s, o as never) };

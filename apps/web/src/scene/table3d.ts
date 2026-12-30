@@ -43,7 +43,7 @@ export class Marks {
 export function buildTable(tb: Table, look: Look, q: Quality): Table3D {
   const g = new THREE.Group(), hx = tb.length / 2, hy = tb.width / 2, high = q === 'high', railTop = tb.noseH + 0.009, bin: { dispose(): void }[] = [], keep = <T extends { dispose(): void }>(x: T) => { bin.push(x); return x; };
   const wood = keep(new THREE.MeshPhysicalMaterial({ map: tex(`/tex/${look.wood}.webp`, true, 1.15), color: look.woodTint, roughness: 0.55, roughnessMap: tex(`/tex/${look.wood}_r.webp`, false, 1.15), normalMap: high ? tex(`/tex/${look.wood}_n.webp`, false, 1.15) : null, normalScale: new THREE.Vector2(0.35, 0.35), clearcoat: high ? 0.7 : 0, clearcoatRoughness: 0.12, envMapIntensity: 0.9 }));
-  const low = keep(new THREE.MeshStandardMaterial({ map: tex(`/tex/${look.wood}.webp`, true, 1.15), color: look.woodTint, roughness: 0.5, envMapIntensity: 0.12 }));
+  const low = keep(new THREE.MeshStandardMaterial({ map: tex(`/tex/${look.wood}.webp`, true, 1.15), color: look.woodTint, roughness: 0.5, envMapIntensity: 0.1, emissive: 0xffd9b0, emissiveMap: tex(`/tex/${look.wood}.webp`, true, 1.15), emissiveIntensity: 0.16 }));
   const marks = new Marks(tb, high); bin.push(marks.texture);
   const weave = tex('/tex/cloth_n.webp', false, 1);
   const cloth = keep(new THREE.MeshStandardMaterial({ color: look.cloth, map: marks.texture, normalMap: weave, normalScale: new THREE.Vector2(0.55, 0.55), roughness: 0.96, envMapIntensity: 0.25 }));
@@ -89,7 +89,7 @@ export function buildTable(tb: Table, look: Look, q: Quality): Table3D {
   outer.holes.push(new THREE.Path(inner.reverse()));
   const rail = new THREE.ExtrudeGeometry(outer, { depth: 0.048, bevelEnabled: true, bevelSize: 0.005, bevelThickness: 0.005, bevelOffset: -0.005, bevelSegments: high ? 4 : 2, curveSegments: 10 }); rail.rotateX(-Math.PI / 2); rail.translate(0, railTop - 0.053, 0);
   { const pos = rail.attributes.position, uv = rail.attributes.uv; for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), z = pos.getZ(i), end = Math.abs(x) > ix && Math.abs(x) - ix > Math.abs(z) - iy; if (end) uv.setXY(i, z * 0.9, x * 0.9); else uv.setXY(i, x * 0.9, z * 0.9 + pos.getY(i)); } }
-  add(rail, wood, true);
+  add(rail, wood, true).material = [wood, low] as never; // the outer edge must not mirror the cloth
   // Apron, trim and legs
   const slab = (w: number, h: number, d: number, y: number, m: THREE.Material) => { const geo = new THREE.BoxGeometry(w, h, d); const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 1.6, uv.getY(i) * 0.3); geo.translate(0, y, 0); return add(geo, m, true); };
   const fr = 0.03; for (const s of [-1, 1]) { const a = slab(2 * ox - 0.05, 0.2, fr, -0.118, low); a.position.z = s * (oy - 0.045); const b = slab(fr, 0.2, 2 * oy - 0.1, -0.118, low); b.position.x = s * (ox - 0.045); }

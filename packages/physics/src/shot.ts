@@ -28,7 +28,7 @@ export function chalkAfter(chalk: number, s: ShotInput): number {
   const left = chalk - 0.05 - 0.12 * off - 0.012 * s.cueSpeed;
   return left < 0 ? 0 : left;
 }
-export const isMiscue = (s: ShotInput, chalk: number) => s.tip.side * s.tip.side + s.tip.vertical * s.tip.vertical > tipLimit(chalk) ** 2 + 1e-12;
+export const isMiscue = (s: ShotInput, chalk: number) => s.tip.side * s.tip.side + s.tip.vertical * s.tip.vertical > tipLimit(chalk) * tipLimit(chalk) + 1e-12;
 
 /** Is this something a person could actually play? Used by the server too. */
 export function validShot(s: ShotInput): boolean {
@@ -37,7 +37,7 @@ export function validShot(s: ShotInput): boolean {
   if (!nums.every((v) => typeof v === 'number' && Number.isFinite(v))) return false;
   if (s.cueBall && !(Number.isFinite(s.cueBall.x) && Number.isFinite(s.cueBall.y))) return false;
   const len = s.aim.x * s.aim.x + s.aim.y * s.aim.y;
-  return len > 0.98 && len < 1.02 && s.cueSpeed > 0 && s.cueSpeed <= CUES[s.cue].maxSpeed + 1e-9 && s.tip.side ** 2 + s.tip.vertical ** 2 <= 0.7225 + 1e-9 && s.elevation >= 0 && s.elevation <= 1.5;
+  return len > 0.98 && len < 1.02 && s.cueSpeed > 0 && s.cueSpeed <= CUES[s.cue].maxSpeed + 1e-9 && s.tip.side * s.tip.side + s.tip.vertical * s.tip.vertical <= 0.7225 + 1e-9 && s.elevation >= 0 && s.elevation <= 1.5;
 }
 
 /** Turn a cue strike into the cue ball's first movement. */
@@ -90,5 +90,5 @@ export const onTable = (b: BallState) => b.motion !== 'pocketed' && b.motion !==
 export function isFree(balls: BallState[], x: number, y: number, tb: Table, ignore = -1): boolean {
   const R = tb.ballR, lx = tb.length / 2 - R, ly = tb.width / 2 - R;
   if (!(x >= -lx && x <= lx && y >= -ly && y <= ly)) return false;
-  return balls.every((b) => b.id === ignore || !onTable(b) || (b.pos.x - x) ** 2 + (b.pos.y - y) ** 2 >= 4 * R * R + 1e-9);
+  return balls.every((b) => b.id === ignore || !onTable(b) || (b.pos.x - x) * (b.pos.x - x) + (b.pos.y - y) * (b.pos.y - y) >= 4 * R * R + 1e-9);
 }

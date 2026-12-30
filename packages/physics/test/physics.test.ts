@@ -23,7 +23,7 @@ describe('maths', () => {
   });
   it('uses no functions that browsers may round differently', async () => {
     const fs = await import('node:fs'), dir = new URL('../src/', import.meta.url);
-    for (const f of fs.readdirSync(dir)) { const s = fs.readFileSync(new URL(f, dir), 'utf8').replace(/\/\/.*$/gm, ''); expect([...s.matchAll(/Math\.(\w+)/g)].map((m) => m[1]).filter((m) => !['sqrt', 'imul'].includes(m)), f).toEqual([]); }
+    for (const f of fs.readdirSync(dir)) { const s = fs.readFileSync(new URL(f, dir), 'utf8').replace(/\/\/.*$/gm, ''); expect([...s.matchAll(/Math\.(\w+)/g)].map((m) => m[1]).filter((m) => !['sqrt', 'imul'].includes(m)), f).toEqual([]); expect(s.replace(/\/\*[\s\S]*?\*\//g, ''), `${f} must not use **`).not.toContain('**'); }
   });
 });
 
