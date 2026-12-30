@@ -13,3 +13,4 @@ design/render/tex/
 __pycache__/
 tools/scratch/
 *.tsbuildinfo
+data/
