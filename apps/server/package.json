@@ -1,0 +1,16 @@
+{
+  "name": "@rackhouse/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/main.ts"
+  },
+  "dependencies": {
+    "@rackhouse/ai": "workspace:*",
+    "@rackhouse/physics": "workspace:*",
+    "@rackhouse/rules": "workspace:*",
+    "@rackhouse/shared": "workspace:*",
+    "ws": "^8.23.4"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "target": "ES2023", "module": "ESNext", "moduleResolution": "bundler", "lib": ["ES2023", "DOM", "DOM.Iterable", "WebWorker"],
+    "strict": true, "noEmit": true, "skipLibCheck": true, "allowImportingTsExtensions": true, "erasableSyntaxOnly": true, "verbatimModuleSyntax": true,
+    "jsx": "react-jsx", "noUnusedLocals": true, "noFallthroughCasesInSwitch": true, "types": ["node", "vite/client"]
+  },
+  "include": ["apps/*/src", "packages/*/src", "packages/*/test", "apps/*/test", "tools/*.ts", "e2e", "*.ts"]
+}
