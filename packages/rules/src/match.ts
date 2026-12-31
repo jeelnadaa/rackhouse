@@ -53,6 +53,7 @@ function startRack(s: MatchState): void {
 
 /** The balls the shooter may hit first. */
 export function legalTargets(s: MatchState): number[] {
+  if (s.phase === 'lag') return []; // only the cue ball is out, and there is nothing to hit
   const up = objectBalls(s.balls);
   switch (s.options.mode) {
     case '8ball': {
@@ -169,7 +170,7 @@ const eight: Judge = (s, s0, f, shot) => {
   const mine = open ? null : s0.m.groups![s.team] === 'solids' ? isSolid : isStripe;
   let good: number | null = null;
   if (h.callAll) good = call && madeCall(f, shot) ? call.ball : null; else good = pots.find((b) => (mine ? mine(b) : b !== 8)) ?? null;
-  if (good === null) return { fouls, keeps: false, ...(pots.length ? { title: 'Not the called shot', detail: 'The ball stays down, and the turn passes.' } : {}) };
+  if (good === null) return { fouls, keeps: false, ...(!pots.length ? {} : h.callAll ? { title: 'Not the called shot', detail: `${call ? `You called the ${call.ball}. ` : ''}The ball stays down, and the turn passes.` } : { title: 'That one was theirs', detail: 'It stays down, and the turn passes.' }) };
   let title: string | undefined;
   if (open && good !== 8) { const g = isSolid(good) ? 'solids' : 'stripes'; s.m.groups![s.team] = g; s.m.groups![opp] = g === 'solids' ? 'stripes' : 'solids'; title = g === 'solids' ? 'You’re on solids' : 'You’re on stripes'; }
   s.m.lastPocket![s.team] = f.potted.find((p) => p.ball === good)!.pocket;

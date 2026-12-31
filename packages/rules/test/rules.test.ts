@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { rng, still, isFree, onTable, type ShotEvent, type ShotInput, type ShotResult } from '@rackhouse/physics';
-import { applyChoice, canPlace, checkOptions, clockFoul, concede, createMatch, HOUSE, legalTargets, needsCall, nextRack, objectBalls, OFFICIAL, referee, refuse, stalemate, tableFor, takeShot, type MatchOptions, type MatchState, type ModeId } from '../src/index.ts';
+import { applyChoice, canCallSafety, canPlace, checkOptions, clockFoul, concede, createMatch, HOUSE, legalTargets, MODES, needsCall, nextRack, objectBalls, OFFICIAL, referee, refuse, stalemate, tableFor, takeShot, type MatchOptions, type MatchState, type ModeId } from '../src/index.ts';
 
 const T2 = [['a'], ['b']], shot = (call?: ShotInput['call'], o: Partial<ShotInput> = {}): ShotInput => ({ aim: { x: 1, y: 0 }, cueSpeed: 1, tip: { side: 0, vertical: 0 }, elevation: 0, cue: 'standard', call, ...o });
 interface Did { hit?: number | null; pot?: [number, number][]; rail?: boolean; scratch?: boolean; cueOff?: boolean; off?: number[]; railed?: number; crossed?: number; gap?: number }
@@ -111,6 +111,13 @@ describe('teams, clock and match flow', () => {
   it('stalemate: the same side breaks again', () => expect(stalemate(mid('8ball', null, G, { first: 1 }))).toMatchObject({ phase: 'break', team: 1, rackNo: 1, score: [0, 0] }));
   it('refuses shots out of turn, bad placement, missing calls', () => { const s = mid('8ball', null, G); expect(refuse(s, 'b', shot(c))).toContain('turn'); expect(refuse(s, 'a', shot())).toContain('Call'); expect(refuse(s, 'a', shot(c, { cueBall: { x: 0, y: 0 } }))).toContain('cannot go there'); expect(refuse(s, 'a', shot({ ball: 9, pocket: 0 }))).toContain('cannot call'); expect(refuse({ ...s, phase: 'choice' }, 'a', shot(c))).toContain('time to shoot'); expect(refuse(s, 'a', shot(c))).toBe(null); });
   it('behind the line: a ball behind it cannot be hit first', () => { const s = mid('8ball', null, G); s.cueBall = 'behindHeadString'; const tb = tableFor(s.options); s.balls = s.balls.map((b) => (b.id === 1 ? still(1, tb.headString - 0.2, 0.3) : b)); const f = res(s, { hit: 1 }); f.segments = f.segments.filter((q) => !(q.ball === 0 && q.t > 0)); expect(referee(s, shot(c), f).ruling.fouls.map((x) => x.code)).toContain('headString'); });
+  it('House rules in 8-ball: any of your balls counts in any pocket, and only the 8 is called', () => {
+    const G8 = { groups: ['solids', 'stripes'] as ('solids' | 'stripes')[] }, s = mid('8ball', null, G8, { house: HOUSE });
+    expect(needsCall(s)).toBeNull(); expect(go(s, { hit: 1, pot: [[1, 3]] }).ruling.keeps).toBe(true); expect(go(s, { hit: 1, pot: [[2, 0]] }).ruling.keeps).toBe(true);
+    const theirs = go(s, { hit: 1, pot: [[9, 2]] }).ruling; expect(theirs.keeps).toBe(false); expect(theirs.title).toBe('That one was theirs');
+    expect(needsCall(mid('8ball', [8, 9], G8, { house: HOUSE }))).toBe('pocket');
+  });
+  it('during a lag there is nothing to hit or call, in every game', () => { for (const mode of (Object.keys(MODES) as ModeId[]).filter((m) => !MODES[m].solo)) { const s = make(mode, { first: 'lag' }); if (s.phase !== 'lag') continue; expect(legalTargets(s), mode).toEqual([]); expect(needsCall(s), mode).toBeNull(); expect(canCallSafety(s)).toBe(false); } });
   it('the lag: closer side breaks', () => { let s = make('8ball', { first: 'lag' }); expect(s.phase).toBe('lag'); const lag = (v: number) => takeShot(s, { ...shot(), cueSpeed: v }); const speeds = Array.from({ length: 80 }, (_, i) => 1 + i * 0.03).filter((v) => { const r = takeShot(make('8ball', { first: 'lag' }), { ...shot(), cueSpeed: v }); return r.ruling.legal; }); expect(speeds.length).toBeGreaterThan(5); s = lag(speeds[0]).state; expect(s.team).toBe(1); s = lag(speeds.at(-1)!).state; expect(s.phase).toBe('break'); expect(s.team).toBe(speeds.length ? s.breaker : 0); });
 });
 
