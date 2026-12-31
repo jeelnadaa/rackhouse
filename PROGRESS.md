@@ -62,7 +62,7 @@ The full checklist is in [SPEC.md, section 19](SPEC.md#19-build-phases).
 
 - A break, a jump and a massé have the right stance but no movement of their own yet, such as the body rising on a break.
 - Thighs and fingers can still brush the edge of the table for a moment while a player gets up or down.
-- On Intel graphics, High with people is not smooth: 38 frames a second while balls roll at 1920 × 1080, and 27 while waiting at 2560 × 1440. Medium or Low is better there. On a computer with two graphics chips, choose the fast one for the browser in Windows Settings, System, Display, Graphics.
+- On Intel graphics, High with people is not smooth. The latest measurement at 1920 × 1080 was 58 frames a second while waiting and 23 while balls roll, down from 79 and 38 before the new movement and ball surfaces. The computer was short of memory at the time, so how much of that is the new work is not known. An RTX 3070 Ti is unaffected, at 161 and 158. Medium or Low is better there. On a computer with two graphics chips, choose the fast one for the browser in Windows Settings, System, Display, Graphics.
 - The full browser tests take about 9 minutes. All 82 that apply passed in one run on the final code, two at a time, and 2 were skipped because they are for another screen size. With three at a time on a computer short of memory, some gave up waiting for the table to load. The server's speed test also needs a quiet computer.
 - Saving a video needs the graphics chip to itself. On a very busy computer it can fail, and the game then says so.
 - Snooker's rules were written from general knowledge. They have not been checked against the current official rulebook.
