@@ -18,6 +18,7 @@ A realistic pool and snooker game that opens in any browser, made for playing wi
 - **Six views,** all of which you can aim and shoot from
 - **Six rooms,** three pieces of music, slow-motion replays, and video or photo export
 - **Practice:** a free sandbox, 7 courses of lessons, 20 drills, 20 trick shots, and a Fun Table with 27 pieces such as bridges, slides, loops and windmills
+- **Keyboard shortcuts** along the bottom of the screen, which you can change in Settings
 - **Any device:** picture quality is chosen to suit it and can always be changed. Phones are played sideways, and do not download the people unless you turn them on
 - **No connection needed** after the first visit, except for parties
 

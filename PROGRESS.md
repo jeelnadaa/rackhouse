@@ -52,12 +52,12 @@ The full checklist is in [SPEC.md, section 19](SPEC.md#19-build-phases).
 | Hands | At 72 random shots on both sizes of table, both hands were always on the cue or the bridge stick |
 | In real browsers | Every view, every game, two people online, links, video, lessons, the builder, offline play and automatic accessibility checks |
 | Speed, on basic Intel laptop graphics | 133 to 164 frames a second at 1280 × 720. One figure is over budget: The Rackhouse on Low draws 118,000 triangles against a target of 100,000. Going lower made the barrel ends look like pentagons |
-| Download before you can play | 3.95 MB on Low, with the whole room, against a budget of 5 MB |
+| Download before you can play | 4.04 MB on Low, with the whole room, against a budget of 5 MB |
 
 ## Known problems
 
-- SUITE
-- The full browser tests take about five minutes, and are only reliable when the computer is not busy.
+- The full browser tests take about five minutes. All 51 passed in one run on the final code. Run them when the computer is not busy.
+- Saving a video needs the graphics chip to itself. On a very busy computer it can fail, and the game then says so.
 - Snooker's rules were written from general knowledge. They have not been checked against the current official rulebook.
 
 ## Log
