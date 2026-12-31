@@ -1,6 +1,6 @@
 # The six rooms, rendered as 360 degree pictures from above the table, plus depth.
 # blender -b --factory-startup -P rooms.py -- <room> <outdir> <materials dir> <width> <samples> [preview]
-import bpy,math,random,sys,os
+import bpy,math,random,sys,os,json
 from mathutils import Vector
 A=sys.argv[sys.argv.index('--')+1:]; ROOM,OUT,MAT,WID,SPP=A[0],A[1],A[2],int(A[3]),int(A[4]); PREV=len(A)>5
 random.seed(11); bpy.ops.wm.read_factory_settings(use_empty=True); S=bpy.context.scene; col=S.collection
@@ -13,10 +13,11 @@ class M:
     def n(s,t): return s.t.nodes.new('ShaderNode'+t)
     def l(s,a,b): s.t.links.new(a,b)
 def simple(n,c,**k): return M(n,Base_Color=lin(c),**k).m
+BAKE='bake' in A; LOD=.55 if BAKE else 1 # the real-time rooms use fewer sides on round things
 def emit(n,c,s): return M(n,Base_Color=(0,0,0,1),Emission_Color=lin(c),Emission_Strength=s).m
 def pbr(name,scale,tint=None,mix=1,rough=1.0,bump=1.0,sat=1,val=1,rot=0):
     """A scanned material, box-mapped in world space."""
-    m=M(name+str(random.random())); d=f'{MAT}/{name}'; pre=next(f for f in os.listdir(d) if f.endswith('_Color.jpg'))[:-10]
+    m=M(name+str(random.random())); m.m['info']=json.dumps(dict(tex=name,scale=scale,tint=lin(tint)[:3] if tint else [1,1,1],mix=mix,rough=rough,bump=bump,sat=sat,val=val,rot=rot)); d=f'{MAT}/{name}'; pre=next(f for f in os.listdir(d) if f.endswith('_Color.jpg'))[:-10]
     c=m.n('TexCoord'); mp=m.n('Mapping'); mp.inputs['Scale'].default_value=(1/scale,)*3; mp.inputs['Rotation'].default_value=(0,0,rot); m.l(c.outputs['Object'],mp.inputs[0])
     def img(k,cs):
         t=m.n('TexImage'); t.image=bpy.data.images.load(f'{d}/{pre}_{k}.jpg',check_existing=True); t.image.colorspace_settings.name=cs; t.projection='BOX'; t.projection_blend=.12; m.l(mp.outputs[0],t.inputs[0]); return t.outputs[0]
@@ -34,10 +35,10 @@ def mesh(v,f): m=bpy.data.meshes.new('m'); m.from_pydata(v,[],f); m.update(); re
 def box(c,s,mat,bev=0,rot=(0,0,0)):
     x,y,z=[q/2 for q in s]; v=[(a*x,b*y,e*z) for a in(-1,1) for b in(-1,1) for e in(-1,1)]
     o=ob(mesh(v,[(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)]),mat,c,rot)
-    if bev: b=o.modifiers.new('b','BEVEL'); b.width=min(bev,min(s)*.45); b.segments=4; [setattr(p,'use_smooth',True) for p in o.data.polygons]
+    if bev: b=o.modifiers.new('b','BEVEL'); b.width=min(bev,min(s)*.45); b.segments=1 if BAKE else 4; [setattr(p,'use_smooth',True) for p in o.data.polygons]
     return o
 def lathe(p,mat,loc=(0,0,0),rot=(0,0,0),n=48,smooth=True):
-    v=[];f=[]
+    v=[];f=[]; n=max(7,int(n*LOD))
     for r,z in p:
         for i in range(n): a=2*math.pi*i/n; v.append((r*math.cos(a),r*math.sin(a),z))
     for j in range(len(p)-1):
@@ -45,12 +46,12 @@ def lathe(p,mat,loc=(0,0,0),rot=(0,0,0),n=48,smooth=True):
     return ob(mesh(v,f),mat,loc,rot,smooth)
 def cyl(r,h,mat,loc,rot=(0,0,0),n=32): return lathe([(1e-4,-h/2),(r,-h/2),(r,h/2),(1e-4,h/2)],mat,loc,rot,n,False)
 def tube(pts,r,mat,cyc=False):
-    cu=bpy.data.curves.new('c','CURVE'); cu.dimensions='3D'; cu.bevel_depth=r; cu.bevel_resolution=3; s=cu.splines.new('POLY'); s.points.add(len(pts)-1); s.use_cyclic_u=cyc
+    cu=bpy.data.curves.new('c','CURVE'); cu.dimensions='3D'; cu.bevel_depth=r; cu.bevel_resolution=1 if BAKE else 3; s=cu.splines.new('POLY'); s.points.add(len(pts)-1); s.use_cyclic_u=cyc
     for i,p in enumerate(pts): s.points[i].co=(*p,1)
     cu.materials.append(mat); o=bpy.data.objects.new('c',cu); col.objects.link(o); return o
 FONT=bpy.data.fonts.load('C:/Windows/Fonts/impact.ttf') if os.path.exists('C:/Windows/Fonts/impact.ttf') else None
 def text(s,size,loc,rot,mat,ex=.004,bev=0):
-    c=bpy.data.curves.new('t','FONT'); c.body=s; c.size=size; c.align_x='CENTER'; c.align_y='CENTER'; c.extrude=ex; c.bevel_depth=bev; c.font=FONT or c.font; c.materials.append(mat); o=bpy.data.objects.new('t',c); col.objects.link(o); o.location=loc; o.rotation_euler=rot; return o
+    c=bpy.data.curves.new('t','FONT'); c.body=s; c.size=size; c.align_x='CENTER'; c.align_y='CENTER'; c.extrude=ex; c.bevel_depth=0 if BAKE else bev; c.resolution_u=2 if BAKE else 12; c.font=FONT or c.font; c.materials.append(mat); o=bpy.data.objects.new('t',c); col.objects.link(o); o.location=loc; o.rotation_euler=rot; return o
 def area(loc,to,e,c,size,sy=None,spread=180):
     l=bpy.data.lights.new('a','AREA'); l.energy=e; l.color=lin(c)[:3]; l.size=size; l.spread=math.radians(spread)
     if sy: l.shape='RECTANGLE'; l.size_y=sy
@@ -317,6 +318,7 @@ globals()[ROOM]()
 GAIN=dict(rackhouse=5.2,cornerbar=3.4,basement=2.3,arena=2.0,rooftop=1.7,snookerclub=2.9)[ROOM]
 for o in col.objects:
     if o.type=='LIGHT': o.data.energy*=GAIN
+if BAKE: exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'bake.py')).read()); sys.exit(0)
 if S.world is None: w=bpy.data.worlds.new('w'); S.world=w; w.color=(.002,.002,.003)
 c=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',c); col.objects.link(co); S.camera=co; co.location=(0,0,1.35)
 S.render.engine='CYCLES'; p=bpy.context.preferences.addons['cycles'].preferences; p.compute_device_type='OPTIX'; p.refresh_devices()

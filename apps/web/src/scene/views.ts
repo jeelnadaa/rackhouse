@@ -11,7 +11,7 @@ export class Views {
   want(i: ViewInput) {
     const { tb } = this, f = new THREE.Vector3(i.aim.x, 0, -i.aim.y), r = new THREE.Vector3(i.aim.y, 0, i.aim.x), c = i.cue, p = new THREE.Vector3(), t = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), wide = Math.max(0.75, Math.min(1.35, 1.75 / i.aspect)); let fov = 44;
     switch (i.view) {
-      case 'eye': p.copy(c).addScaledVector(f, -0.66 * this.zoom).add(new THREE.Vector3(0, 0.235 + this.pitch * 0.5 + i.elev * 0.22, 0)); t.copy(c).addScaledVector(f, 0.75).setY(0.03 - this.pitch * 0.1); fov = 46; break;
+      case 'eye': p.copy(c).addScaledVector(f, -0.58 * this.zoom).add(new THREE.Vector3(0, 0.215 + this.pitch * 0.5 + i.elev * 0.22, 0)); t.copy(c).addScaledVector(f, 0.75).setY(0.03 - this.pitch * 0.1); fov = 46; break;
       case 'standing': p.copy(c).addScaledVector(f, -1.18 * this.zoom).add(new THREE.Vector3(0, 0.86 + this.pitch * 0.5, 0)); t.copy(c).addScaledVector(f, 0.62).setY(0); fov = 48; break;
       case 'side': p.copy(c).addScaledVector(r, 0.92 * this.zoom).addScaledVector(f, -0.06).add(new THREE.Vector3(0, 0.2 + this.pitch * 0.5, 0)); t.copy(c).addScaledVector(f, 0.16).setY(0.02); fov = 46; break;
       case 'top': { fov = 30; const half = Math.tan((fov * Math.PI) / 360), need = Math.max((tb.width / 2 + 0.24) / half, (tb.length / 2 + 0.26) / half / i.aspect); p.set(0, need * this.zoom, 0.0001); t.set(0, 0, 0); up.set(0, 0, -1); break; }

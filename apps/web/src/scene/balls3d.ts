@@ -5,7 +5,7 @@ const POOL: Record<number, string> = { 1: '#f2b90f', 2: '#153f9e', 3: '#c81f1a',
 // Chosen to stay apart for the common kinds of colour blindness, with a mark for each as well
 const CLEAR: Record<number, string> = { 1: '#f0e442', 2: '#0072b2', 3: '#d55e00', 4: '#5b2a86', 5: '#e69f00', 6: '#009e73', 7: '#8a3b52', 8: '#0d0d0f' };
 const SNOOKER: Record<number, string> = { 16: '#f5c518', 17: '#0a6b3d', 18: '#6b3a1c', 19: '#154fb0', 20: '#ee7fa0', 21: '#0c0c0e' };
-const IVORY = '#f3ecdc';
+const IVORY = '#f9f6ee';
 export const ballColour = (id: number, snooker = false, clear = false) => (id === 0 ? IVORY : snooker ? (id <= 15 ? '#b5161c' : SNOOKER[id]) : (clear ? CLEAR : POOL)[id > 8 ? id - 8 : id]);
 export const isStriped = (id: number) => id > 8;
 

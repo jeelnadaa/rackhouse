@@ -162,7 +162,7 @@ export class Game {
 
   // --- every frame ---
   poke() { this.idle = 0; }
-  key_(k: string, down: boolean) { if (down) this.keys.add(k); else this.keys.delete(k); if (k === ' ' && !down && this.charge > 0) { const p = this.charge; this.charge = 0; this.shoot(p); } this.poke(); }
+  key_(k: string, down: boolean) { if (down && k === ' ' && !this.charge && this.power > 0.02 && this.can()) { this.shoot(); return; } if (down) this.keys.add(k); else this.keys.delete(k); if (k === ' ' && !down && this.charge > 0) { const p = this.charge; this.charge = 0; this.shoot(p); } this.poke(); }
   private loop = (now: number) => {
     this.raf = requestAnimationFrame(this.loop); const st = settings.get(), moving = !!this.run || !!this.strike || !!this.aiAim || this.chalkT > 0 || this.idle < 1.5, cap = st.saver && !moving ? 20 : st.fps === '30' ? 30 : st.fps === '60' ? 60 : 240, gap = now - this.last; if (document.hidden || gap < 1000 / cap - 2.5) return; const dt = Math.min(0.05, gap / 1000); this.last = now; this.idle += dt; if (this.ui.paused && !this.setup.link) { this.stage.render(); return; } this.tick(dt); this.watch(gap);
   };
