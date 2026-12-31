@@ -1,3 +1,4 @@
+import type { KeyMap } from './keys.ts';
 import type { ViewId } from '../scene/views.ts';
 import type { Quality, RoomId } from '../scene/looks.ts';
 
@@ -6,7 +7,7 @@ export const GUIDES: GuideLevel[] = ['Extended', 'Full', 'Short', 'Contact only'
 export interface Settings {
   quality: 'Auto' | 'Low' | 'Medium' | 'High'; people: 'Off' | 'Simple' | 'Full'; fps: '30' | '60' | 'No limit'; saver: boolean;
   master: number; fx: number; amb: number; music: number; buzz: boolean; sens: number; stroke: 'Assisted' | 'Real stroke'; chalk: boolean; hand: 'Left' | 'Right'; view: ViewId; cam: boolean;
-  room: RoomId; tone: number; body: 'A' | 'B'; talk: boolean; text: 'Small' | 'Medium' | 'Large'; units: 'Feet' | 'Metres'; hints: boolean;
+  room: RoomId; tone: number; body: 'A' | 'B'; keys: KeyMap; talk: boolean; text: 'Small' | 'Medium' | 'Large'; units: 'Feet' | 'Metres'; hints: boolean;
   balls: boolean; outline: boolean; motion: boolean; contrast: boolean; speak: boolean; caps: boolean; name: string; track: string; picked: Quality;
 }
 export type Device = 'phone' | 'tablet' | 'computer';
@@ -18,7 +19,7 @@ export function guessQuality(d: Device): Quality {
 }
 export function defaults(d: Device, q: Quality): Settings {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  return { quality: 'Auto', picked: q, people: d !== 'computer' ? 'Off' : q === 'high' ? 'Full' : 'Simple', fps: '60', saver: d === 'phone', master: 80, fx: 90, amb: 45, music: 30, buzz: true, sens: 50, stroke: 'Assisted', chalk: true, hand: 'Right', view: d === 'phone' ? 'top' : 'eye', cam: false, room: 'rackhouse', tone: 2, body: 'A', talk: true, text: 'Medium', units: 'Feet', hints: d === 'computer', balls: false, outline: false, motion: calm, contrast: matchMedia('(prefers-contrast: more)').matches, speak: false, caps: false, name: '', track: 'Off' };
+  return { quality: 'Auto', picked: q, people: d !== 'computer' ? 'Off' : q === 'high' ? 'Full' : 'Simple', fps: '60', saver: d === 'phone', master: 80, fx: 90, amb: 45, music: 30, buzz: true, sens: 50, stroke: 'Assisted', chalk: true, hand: 'Right', view: d === 'phone' ? 'top' : 'eye', cam: false, room: 'rackhouse', tone: 2, body: 'A', keys: {}, talk: true, text: 'Medium', units: 'Feet', hints: d === 'computer', balls: false, outline: false, motion: calm, contrast: matchMedia('(prefers-contrast: more)').matches, speak: false, caps: false, name: '', track: 'Off' };
 }
 const KEY = 'rackhouse.settings';
 export const device: Device = detectDevice();

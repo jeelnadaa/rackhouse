@@ -25,14 +25,10 @@ The full checklist is in [SPEC.md, section 19](SPEC.md#19-build-phases).
 ## Not done yet
 
 - **Publishing.** Needs the owner to sign in to Cloudflare. See [DEPLOY.md](DEPLOY.md)
-- **Small signs of life in the rooms,** such as a flickering sign or drifting dust
-- **The mechanical bridge** for shots nobody can reach. The player leans further instead
 - **Pockets and cushions that give** when a ball hits them, and balls rolling along the return
-- **Opponents reacting** to good and bad shots with their bodies. They do say a line now and then
 - **Suggested lines between teammates.** Pointing at the table works
-- **Keys that can be changed,** and a "report a problem" button
+- **A "report a problem" button**
 - **Fun Tables live in a party.** They can be sent as a link
-- **Clothes** can show small gaps at the shoulder or hem in some poses
 
 ## Never tested
 
@@ -53,13 +49,14 @@ The full checklist is in [SPEC.md, section 19](SPEC.md#19-build-phases).
 | Computer players | 8-ball, with no errors. The weaker level won 28.0% (Rookie v Casual), 27.3% (Casual v Club), 25.8% (Club v Pro) and 32.1% (Pro v Master), against a target of 25 to 40%. Rookie beat Master in 3.4%. 1,000 racks each, but only 500 for Rookie v Master. Casual v Club and above were played just before Rookie's last adjustment, which does not affect them |
 | Parties, Node server | Cheating, floods, dropped connections and restarts. 200 matches at once: typical answer 5 ms, 95% within 56 ms |
 | Parties, Cloudflare | Joining, separate parties, rubbish input, tunnel addresses, a restart in mid-match, and a whole match against two Master players |
+| Hands | At 72 random shots on both sizes of table, both hands were always on the cue or the bridge stick |
 | In real browsers | Every view, every game, two people online, links, video, lessons, the builder, offline play and automatic accessibility checks |
-| Speed, on basic Intel laptop graphics | 66 to 159 frames a second at 1280 × 720. One figure is over budget: The Rackhouse on Low draws 109,000 triangles against a target of 100,000 |
+| Speed, on basic Intel laptop graphics | 133 to 164 frames a second at 1280 × 720. One figure is over budget: The Rackhouse on Low draws 118,000 triangles against a target of 100,000. Going lower made the barrel ends look like pentagons |
 | Download before you can play | 3.95 MB on Low, with the whole room, against a budget of 5 MB |
 
 ## Known problems
 
-- The browser tests all passed, but not in one final run together. The last changes after them were to the Rookie level only.
+- SUITE
 - The full browser tests take about five minutes, and are only reliable when the computer is not busy.
 - Snooker's rules were written from general knowledge. They have not been checked against the current official rulebook.
 
@@ -72,4 +69,6 @@ The full checklist is in [SPEC.md, section 19](SPEC.md#19-build-phases).
 - Added people whose hands are placed from the cue. Their bodies were first built back to front, which made every pose look wrong.
 - Added lessons, drills, trick shots, the sandbox and the Fun Table.
 - Added music, offline play, and browser tests. The tests found two faults that are now fixed: a very quick shot used the previous aim's cue height, and the replay studio could not play or film.
+- Added changeable keys, a bridge stick for long reaches, reactions to good and bad shots, and fires, candles, a television and dust that move. All but the keys and reactions are off on Low.
+- Saving a video could say it had worked when it had not. It now checks, and leaves a download button.
 - Made parties run on Cloudflare, with invite links that match whatever address is in use.
