@@ -29,13 +29,19 @@ export function ReplayStudio({ g, close }: { g: Game; close(): void }) {
 function save(b: Blob, name: string) { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 interface Reel { rec: MediaRecorder; stream: MediaStream; parts: Blob[]; done: Promise<void>; type: string }
 /** Start filming. Some browsers claim a format and then never write a frame, so each one has to prove itself before the shots begin. */
+let jammed = false;
 async function roll(g: Game, types: string[]): Promise<Reel | null> {
+  // A video chip that is stuck gives nothing and holds up every other recorder started beside it. So when nothing comes, all are stopped and the ones that need no chip get their turn alone. Straight after a jam even those can need a second go.
+  const plain = types.filter((t) => t.includes('vp8')), rounds: [string[], number][] = [...(jammed && plain.length ? [] : [[types, plain.length ? 5000 : 12000] as [string[], number]]), ...(plain.length ? [[plain, 4500], [plain, 7000]] as [string[], number][] : [])];
+  for (const [set, ms] of rounds) { const r = await start(g, set, ms); if (r) return r; jammed = true; await new Promise((ok) => setTimeout(ok, 400)); } return null;
+}
+async function start(g: Game, types: string[], most: number): Promise<Reel | null> {
   // The 3D picture is copied to a plain canvas and that is filmed. Filming the 3D canvas itself gives no frames at all when the device is busy.
   const flat = document.createElement('canvas'), pen = flat.getContext('2d', { alpha: false }); if (!pen) return null; const c = g.stage.canvas; flat.width = c.width; flat.height = c.height; let last = 0; // 30 pictures a second, taken as the game draws them, so the graphics chip has time left to encode
   g.filming = true; g.stage.onRender = () => { const t = performance.now(); if (t - last < 31) return; last = t; pen.drawImage(c, 0, 0, flat.width, flat.height); }; const end = () => { g.filming = false; g.stage.onRender = undefined; }; g.stage.render();
   // All formats start together, best first in the list. The first to deliver gives the better ones a moment to catch up, then the rest are dropped.
   const tries = types.flatMap((type) => { const stream = flat.captureStream(30); try { const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 8e6 }), r = { type, rec, stream, parts: [] as Blob[], size: 0, bad: false, done: new Promise<void>((ok) => { rec.onstop = () => ok(); }) }; rec.ondataavailable = (e) => { if (e.data.size) { r.parts.push(e.data); r.size += e.data.size; } }; rec.onerror = () => { r.bad = true; }; rec.start(200); return [r]; } catch { return []; } });
-  let since = 0, won: (typeof tries)[number] | undefined; for (const t = performance.now(); performance.now() - t < 12000; ) { g.poke(); await new Promise((r) => setTimeout(r, 50)); const ok = tries.filter((r) => r.size && !r.bad); if (!ok.length) continue; since ||= performance.now(); if (ok[0] === tries[0] || performance.now() - since > 900) { won = ok[0]; break; } }
+  let since = 0, won: (typeof tries)[number] | undefined; for (const t = performance.now(); performance.now() - t < most; ) { g.poke(); await new Promise((r) => setTimeout(r, 50)); const ok = tries.filter((r) => r.size && !r.bad); if (!ok.length) continue; since ||= performance.now(); if (ok[0] === tries[0] || performance.now() - since > 900) { won = ok[0]; break; } }
   for (const r of tries) if (r !== won) { try { r.rec.stop(); } catch { /* it never started */ } r.stream.getTracks().forEach((t) => t.stop()); }
   if (won) return { rec: won.rec, stream: won.stream, parts: won.parts, type: won.type, done: won.done.then(end) };
   end(); return null;
