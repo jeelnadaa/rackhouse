@@ -8,6 +8,8 @@ export class Views {
   readonly pos = new THREE.Vector3(0, 1.3, 2.4); readonly target = new THREE.Vector3(); readonly up = new THREE.Vector3(0, 1, 0); fov = 45; orbit = { yaw: 0.6, pitch: 0.55, dist: 2.7 }; zoom = 1; pitch = 0; cut = true; private tb: Table;
   /** The size of the picture, and how much of each edge the controls take up, in pixels. */
   pad = { l: 0, r: 0, t: 0, b: 0, w: 1600, h: 900 };
+  /** Standing up to chalk: where the player's eyes are, and the tip they are looking at. */
+  rise: { k: number; eyes: THREE.Vector3; tip: THREE.Vector3; flat: THREE.Vector3 } | null = null;
   constructor(tb: Table) { this.tb = tb; }
   setTable(tb: Table) { this.tb = tb; this.cut = true; }
   want(i: ViewInput) {
@@ -26,6 +28,11 @@ export class Views {
       case 'follow': { const l = i.look ?? c; t.copy(l); p.copy(l).add(new THREE.Vector3(-0.55 * f.x, 0.42, -0.55 * f.z)); fov = 48; break; }
       case 'pocket': { const k = tb.pockets[i.pocket ?? 0]; p.set(k.x + k.dirX * 0.32, 0.3, -(k.y + k.dirY * 0.32)); t.copy(i.look ?? c).lerp(new THREE.Vector3(k.x, 0, -k.y), 0.35); fov = 50; break; }
     }
+    // The close views get up with the player. From the others you can see them do it.
+    if (this.rise && ['eye', 'standing', 'side', 'follow'].includes(i.view)) { const { k, eyes, tip, flat } = this.rise, to = eyes.clone(), see = tip.clone(); if (i.view === 'eye' || i.view === 'standing') { to.addScaledVector(flat, -0.14).add(new THREE.Vector3(0, 0.06, 0)); see.addScaledVector(flat, 0.1).add(new THREE.Vector3(0, -0.08, 0)); fov += (52 - fov) * k; } else { to.copy(tip).addScaledVector(new THREE.Vector3(-flat.z, 0, flat.x), 1.25).addScaledVector(flat, 0.55).add(new THREE.Vector3(0, 0.12, 0)); see.addScaledVector(flat, -0.16).add(new THREE.Vector3(0, -0.14, 0)); } p.lerp(to, k); t.lerp(see, k); }
+    // The far views turn towards whoever has stood up, enough to keep them in the picture
+    else if (this.rise && i.view === 'top') { const { k, eyes } = this.rise; const sx = eyes.x * 0.62 * k, sz = eyes.z * 0.62 * k; p.x += sx; t.x += sx; p.z += sz; t.z += sz; p.y *= 1 + 0.12 * k; }
+    else if (this.rise && (i.view === 'corner' || i.view === 'free')) { const { k, eyes } = this.rise, d = p.clone().sub(eyes).setY(0), near = d.length(); t.lerp(eyes.clone().setY(0.25), 0.72 * k); if (near < 2.2) p.addScaledVector(near > 0.05 ? d.normalize() : d.set(1, 0, 0), (2.2 - near) * k); }
     if (p.y < 0.12) p.y = 0.12; const lim = 4.2; p.x = Math.max(-lim, Math.min(lim, p.x)); p.z = Math.max(-3.4, Math.min(3.4, p.z)); return { p, t, up, fov };
   }
   tick(cam: THREE.PerspectiveCamera, i: ViewInput, dt: number, calm: boolean) {

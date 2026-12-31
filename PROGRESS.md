@@ -44,6 +44,7 @@ The full checklist is in [SPEC.md, section 19](SPEC.md#19-build-phases).
 |---|---|
 | Physics | Known results for rolling, stopping, angles, spin, cushions, jumps and pockets. Energy never rises and balls never overlap |
 | Spin | 60 shots match the formulas for a sliding ball on arrival, and draw and follow distances match within 5%. Left and right are exact mirror images. Also checked through Alt and the arrow keys in a browser |
+| Players' poses | 48 random shots with both bodies, a third of them raised: no wrist bent over 70°, no elbow folded, both hands on the cue, the back hand 72 to 92% of the way along it, the cue clear of the body, and no fingers in the cloth or on the cue ball |
 | Guidelines | 200 random shots: every point of every line is within 1 mm of where the ball really goes |
 | Cushions | 140 bounces agree within 1% with a separate, slower calculation. Hard shots come off shorter, running side opens the angle and check side closes it |
 | Same result everywhere | 1,530 random shots are identical in Chromium, Firefox, WebKit and Node |
@@ -59,8 +60,10 @@ The full checklist is in [SPEC.md, section 19](SPEC.md#19-build-phases).
 
 ## Known problems
 
+- A break, a jump and a massé have the right stance but no movement of their own yet, such as the body rising on a break.
+- Thighs and fingers can still brush the edge of the table for a moment while a player gets up or down.
 - On Intel graphics, High with people is not smooth: 38 frames a second while balls roll at 1920 × 1080, and 27 while waiting at 2560 × 1440. Medium or Low is better there. On a computer with two graphics chips, choose the fast one for the browser in Windows Settings, System, Display, Graphics.
-- The full browser tests take about seven minutes. All 67 that apply passed in one run on the final code, and 2 were skipped because they are for another screen size. Run them when the computer is not busy.
+- The full browser tests take about 9 minutes. All 82 that apply passed in one run on the final code, two at a time, and 2 were skipped because they are for another screen size. With three at a time on a computer short of memory, some gave up waiting for the table to load. The server's speed test also needs a quiet computer.
 - Saving a video needs the graphics chip to itself. On a very busy computer it can fail, and the game then says so.
 - Snooker's rules were written from general knowledge. They have not been checked against the current official rulebook.
 
@@ -93,4 +96,10 @@ The full checklist is in [SPEC.md, section 19](SPEC.md#19-build-phases).
 - From above, players are whole instead of a pair of arms, and no control covers a pocket.
 - Zooming at the table moves the table only, not the buttons.
 - Balls have a slightly worn surface with softer reflections.
+- Rebuilt how players move:
+  - Feet stay where they land. Players stand up before walking to another shot, and reach over the rail instead of through it.
+  - The back hand stays near the end of the cue in every pose. Wrists and elbows have limits, and the cue stays clear of the body.
+  - Off the cushion, the front hand rests on the rail. On raised shots it stands on its fingertips. The bridge stick is used only when leaning is not enough.
+  - To chalk, they step back, stand up straight, hold the cue upright, chalk it, and get down again. Every camera shows it.
+  - Players are never see-through. They used to fade when the camera came close, which looked like ghosts and left a hole in the cue.
 - Made parties run on Cloudflare, with invite links that match whatever address is in use.
