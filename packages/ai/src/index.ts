@@ -6,11 +6,11 @@ export const LEVELS: Level[] = ['Rookie', 'Casual', 'Club', 'Pro', 'Master'];
 interface Skill { aim: number; speed: number; tip: number; spin: number; ahead: number; safety: number; tricks: number; misread: number; looks: number; tries: number }
 /** Aim error is an angle in degrees, the same on every shot. Distance does the rest, as it does for people. */
 export const SKILL: Record<Level, Skill> = {
-  Rookie: { aim: 0.37, speed: 0.15, tip: 0.07, spin: 0, ahead: 0, safety: 0, tricks: 0, misread: 0.2, looks: 5, tries: 3 },
-  Casual: { aim: 0.205, speed: 0.1, tip: 0.05, spin: 1, ahead: 0.35, safety: 0.1, tricks: 0.2, misread: 0.12, looks: 7, tries: 4 },
-  Club: { aim: 0.14, speed: 0.065, tip: 0.035, spin: 2, ahead: 0.7, safety: 0.45, tricks: 0.5, misread: 0.06, looks: 9, tries: 5 },
-  Pro: { aim: 0.075, speed: 0.04, tip: 0.02, spin: 3, ahead: 1, safety: 0.8, tricks: 0.8, misread: 0.03, looks: 12, tries: 7 },
-  Master: { aim: 0.045, speed: 0.025, tip: 0.012, spin: 3, ahead: 1.15, safety: 1, tricks: 1, misread: 0.01, looks: 15, tries: 9 },
+  Rookie: { aim: 0.345, speed: 0.15, tip: 0.07, spin: 0, ahead: 0, safety: 0, tricks: 0, misread: 0.2, looks: 5, tries: 3 },
+  Casual: { aim: 0.196, speed: 0.1, tip: 0.05, spin: 1, ahead: 0.35, safety: 0.1, tricks: 0.2, misread: 0.12, looks: 7, tries: 4 },
+  Club: { aim: 0.137, speed: 0.065, tip: 0.035, spin: 2, ahead: 0.7, safety: 0.45, tricks: 0.5, misread: 0.06, looks: 9, tries: 5 },
+  Pro: { aim: 0.084, speed: 0.04, tip: 0.02, spin: 3, ahead: 1, safety: 0.8, tricks: 0.8, misread: 0.03, looks: 12, tries: 7 },
+  Master: { aim: 0.041, speed: 0.025, tip: 0.012, spin: 3, ahead: 1.15, safety: 1, tricks: 1, misread: 0.01, looks: 15, tries: 9 },
 };
 export interface Persona { name: string; style: string; about: string; power: number; safety: number; flair: number; nerves: number; pace: number; banks: number; position: number; habit: number; lines: { good: string[]; miss: string[]; win: string[]; lose: string[]; start: string[] } }
 export const PERSONAS: Record<string, Persona> = {
@@ -21,6 +21,8 @@ export const PERSONAS: Record<string, Persona> = {
   Silas: { name: 'Silas', style: 'Slow, clever, good at banks', about: 'Has seen every shot at least twice.', power: 0.85, safety: 1.3, flair: 0.6, nerves: 0.2, pace: 1.45, banks: 1.8, position: 1, habit: -0.05, lines: { start: ['Rack them up, then.'], good: ['Old trick, that.', 'Still works.'], miss: ['Used to make those.', 'The cushion lied to me.'], win: ['You will get there.'], lose: ['Well now. Good for you.'] } },
   Jun: { name: 'Jun', style: 'Fast and fearless', about: 'Shoots first, worries at match point.', power: 1.1, safety: 0.5, flair: 0.9, nerves: 1.6, pace: 0.5, banks: 1, position: 0.9, habit: 0, lines: { start: ['Ready? Go.'], good: ['Next!', 'Keep up.'], miss: ['Ugh. Fine.', 'Rushed it.'], win: ['Quick one! Again?'], lose: ['No way. Rematch.'] } },
 };
+/** How many shots a player may try out in their head. Counted, not timed, so the same position always gets the same answer, and a phone keeps up. */
+const ENOUGH = 1700; let tried = 0;
 /** How the player feels tonight. Drifts from shot to shot. */
 export interface Mood { form: number; streak: number }
 export const newMood = (seed: number): Mood => { const r = rng(seed); return { form: (r() + r() + r() - 1.5) * 0.35, streak: 0 }; };
@@ -92,7 +94,7 @@ export function outlook(s: MatchState, tb: Table): number {
 export interface ThinkOptions { level: Level; persona?: string; seed: number; mood?: Mood; /** Sharper and slower, for coaching. */ perfect?: boolean }
 /** Choose a shot. The same physics and controls as a person, and nothing a person could not see. */
 export function think(s: MatchState, o: ThinkOptions): Plan {
-  const k = SKILL[o.level], who = PERSONAS[o.persona ?? 'Priya'] ?? PERSONAS.Priya, r = rng(o.seed), tb = tableFor(s.options), chalk = s.chalk[s.player] ?? 1, mood = o.mood ?? { form: 0, streak: 0 };
+ tried = 0;  const k = SKILL[o.level], who = PERSONAS[o.persona ?? 'Priya'] ?? PERSONAS.Priya, r = rng(o.seed), tb = tableFor(s.options), chalk = s.chalk[s.player] ?? 1, mood = o.mood ?? { form: 0, streak: 0 };
   const finish = (i: ShotInput, kind: Plan['kind'], chance: number, target: number | null, pocket: number | null, close = false): Plan => {
     const big = isBig(s), scale = o.perfect ? 0 : Math.max(0.45, 1 - mood.form * 0.5 - mood.streak * 0.04 + (big ? who.nerves * 0.22 : 0)), ease = Math.min(1, chance), pace = who.pace * (close ? 1.4 : 1);
     return { intended: i, shot: o.perfect ? i : shake(i, k, r, scale, who.habit), think: Math.round((1900 + (1 - ease) * 5200 * (0.5 + r()) + r() * 900) * pace), kind, chance, target, pocket };
@@ -118,6 +120,7 @@ export function think(s: MatchState, o: ThinkOptions): Plan {
     const speeds = k.ahead > 0.5 ? [base, base * 1.45, base * 0.8, base * 2] : [base * 1.1]; const easy = l.ease * 57.3 / k.aim;
     const menu: ShotInput[] = []; for (const v of speeds) for (const [a, b] of spins) { if (easy < 1 && (a || b || v !== speeds[0])) continue; menu.push(input(aimAt(cue.x, cue.y, l.gx, l.gy), Math.min(4.6, v * who.power ** 0.6), a, b, 0.05, 'standard', need === 'pocket' ? { ball: l.target, pocket: l.pocket } : need === 'colour' ? { ball: l.first, pocket: 0 } : undefined)); }
     for (const raw of menu) {
+      if (tried > ENOUGH) break;
       const shot = tune(bs, raw, l, tb, chalk, wx, wy), first = play(here, shot, tb, chalk); if (!first.legal && l.kind === 'pot' && easy > 3) continue;
       if (!first.made(l.target, pk ? l.pocket : -1) && l.kind !== 'pot') continue;
       let made = 0, val = 0; const n = first.made(l.target, l.pocket) ? tries : 1;
@@ -137,14 +140,14 @@ export function think(s: MatchState, o: ThinkOptions): Plan {
 /** Is this the shot that could win or lose the rack? */
 export function isBig(s: MatchState): boolean { const on = legalTargets(s); return (s.options.mode === '8ball' && on.join() === '8') || (s.options.mode === '9ball' && on[0] === 9) || (s.options.mode === '10ball' && on[0] === 10) || (s.options.mode === 'killer' && s.m.lives![s.team] === 1) || (s.options.mode === 'snooker' && on[0] === 21); }
 function play(s: MatchState, shot: ShotInput, tb: Table, chalk: number) {
-  const result = playShot(s.balls, shot, tb, chalk), { state, ruling } = referee(s, shot, result);
+  tried++; const result = playShot(s.balls, shot, tb, chalk), { state, ruling } = referee(s, shot, result);
   return { state, legal: ruling.legal, keeps: ruling.keeps && state.phase !== 'choice', win: ruling.rackWinner === s.team, lose: ruling.rackWinner !== undefined && ruling.rackWinner !== s.team, made: (b: number, p: number) => result.events.some((e) => e.type === 'pocket' && e.ball === b && (p < 0 || e.pocket === p)) };
 }
 /** Leave the other side with nothing: hit a legal ball and hide the cue ball. */
 function safety(s: MatchState, on: number[], tb: Table, k: Skill, r: () => number, chalk: number, need: ReturnType<typeof needsCall>, near?: Look): { i: ShotInput; v: number; target: number; kind: Plan['kind'] } | null {
   const cue = s.balls.find((b) => b.id === 0)!.pos, R = tb.ballR; let best: { i: ShotInput; v: number; target: number; kind: Plan['kind'] } | null = null;
   const call = (t: number): Call | undefined => (canCallSafety(s) ? 'safety' : need === 'colour' ? { ball: t, pocket: 0 } : need === 'pocket' ? { ball: t, pocket: near?.pocket ?? 0 } : undefined);
-  const attempt = (i: ShotInput, t: number, kind: Plan['kind'], n: number) => { let v = 0; for (let q = 0; q < n; q++) { const p = play(s, q ? shake(i, k, r, 0.9) : i, tb, chalk); if (q === 0 && !p.legal) return; v += p.win ? 2 : p.lose ? -2 : !p.legal ? -0.8 : p.keeps ? 0.6 : 0.42 - 0.95 * outlook(p.state, tb); } v /= n; if (!best || v > best.v) best = { i, v, target: t, kind }; };
+  const attempt = (i: ShotInput, t: number, kind: Plan['kind'], n: number) => { if (tried > ENOUGH * 1.25 && best) return; let v = 0; for (let q = 0; q < n; q++) { const p = play(s, q ? shake(i, k, r, 0.9) : i, tb, chalk); if (q === 0 && !p.legal) return; v += p.win ? 2 : p.lose ? -2 : !p.legal ? -0.8 : p.keeps ? 0.6 : 0.42 - 0.95 * outlook(p.state, tb); } v /= n; if (!best || v > best.v) best = { i, v, target: t, kind }; };
   const near4 = [...on].map((id) => ({ id, p: s.balls.find((b) => b.id === id)!.pos })).sort((a, b) => Math.hypot(a.p.x - cue.x, a.p.y - cue.y) - Math.hypot(b.p.x - cue.x, b.p.y - cue.y)).slice(0, 5), budget = 10 + Math.round(26 * k.safety);
   for (const { id, p } of near4) for (let q = 0; q < budget / near4.length; q++) { const off = (r() * 2 - 1) * 1.85 * R, d = Math.hypot(p.x - cue.x, p.y - cue.y) || 1, gx = p.x - ((p.y - cue.y) / d) * off, gy = p.y + ((p.x - cue.x) / d) * off; attempt(input(aimAt(cue.x, cue.y, gx, gy), 0.5 + r() * r() * 3.2, 0, (r() - 0.5) * 0.6 * Math.min(1, k.spin), 0.05, 'standard', call(id)), id, 'safety', k.safety > 0.4 ? 2 : 1); }
   if (!best || (best as { v: number }).v < -0.3) { // cannot see one: kick off a cushion

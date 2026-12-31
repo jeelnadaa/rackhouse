@@ -4,7 +4,7 @@ You asked me to go with my own recommendation on every question and list them at
 
 ## Only you can do these
 
-1. **Hosting.** Friends on other networks can only join once the game is on the internet, and that needs an account in your name. [DEPLOY.md](DEPLOY.md) has the steps. Until then, anyone on your Wi-Fi can play through your computer's address.
+1. **Publish it.** It is ready for Cloudflare at `rackhouse.solarquack.in`, but signing in to your account is yours to do. It takes two commands: see [DEPLOY.md](DEPLOY.md).
 2. **Play it on a real phone.** I tested phone sizes and touch in a browser, not on a real phone. The spec also asks for five people to try how the shots feel.
 3. **Listen to it.** I made the sounds and three music tracks but cannot hear them. I checked only that they are not too loud and that they loop.
 4. **The name.** Nobody has checked "Rackhouse" for trademarks or a free web address.

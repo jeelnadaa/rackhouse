@@ -3,7 +3,7 @@ import type { ChoiceId, MatchOptions, MatchState, Ruling } from '@rackhouse/rule
 export const PROTOCOL = 1;
 export type LevelName = 'Rookie' | 'Casual' | 'Club' | 'Pro' | 'Master';
 export type GuideName = 'Extended' | 'Full' | 'Short' | 'Contact only' | 'Off';
-export interface Member { id: string; name: string; online: boolean; ai?: { level: LevelName; persona: string }; /** Side to play on, or null to watch. */ seat: number | null; wins: number; /** AI is playing for them until they come back. */ covered?: boolean; awaySince?: number }
+export interface Member { id: string; name: string; online: boolean; ai?: { level: LevelName; persona: string }; /** Side to play on, or null to watch. */ seat: number | null; wins: number; /** AI is playing for them until they come back. */ covered?: boolean; awaySince?: number; /** They chose to go, rather than dropping out. */ left?: boolean }
 export interface Party { code: string; host: string; locked: boolean; phase: 'lobby' | 'match'; members: Member[]; options: Omit<MatchOptions, 'teams' | 'seed'>; guide: GuideName; stroke: 'Assisted' | 'Real stroke'; room: string; cover: LevelName; points: boolean }
 export interface Aim { a: number; tip: { side: number; vertical: number }; elev: number; power: number; cue: ShotInput['cue']; ball?: { x: number; y: number } }
 export type ToServer =

@@ -1,0 +1,16 @@
+{
+  "name": "@rackhouse/worker",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@rackhouse/ai": "workspace:*",
+    "@rackhouse/rules": "workspace:*",
+    "@rackhouse/server": "workspace:*",
+    "@rackhouse/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@rackhouse/physics": "workspace:*",
+    "@types/ws": "^8.18.2",
+    "ws": "^8.23.4"
+  }
+}

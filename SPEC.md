@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Status | Draft 1, 31 December 2026 |
+| Status | Built, 31 December 2026. Boxes in section 19 are ticked where the item is built and tested |
 | Platform | Website: phone, tablet, laptop, desktop. No install needed |
 | Phases | 3 build phases, then 1 polish phase |
 | Name | **Rackhouse**, chosen (see [Appendix A](#appendix-a-name)) |
@@ -86,7 +86,7 @@ A pool game where the balls behave like real balls, the table looks like a real 
 
 ## 3. Screens and flow
 
-**The home screen is the hall itself.** You stand in the room and walk or tap to a table or the jukebox. The menu is a rack of six barrels beside the table, with Play, Friends, Practice, Rooms, Music and Settings stencilled on the heads. Everything is one tap away, so nobody has to walk. **Play now** and a party code box sit at the bottom. Low quality uses a still view of the room. The agreed look is in [design/](design/README.md).
+**The home screen is a view of the hall.** The menu is a rack of six barrels beside the table, with Play, Friends, Practice, Rooms, Music and Settings stencilled on the heads. Everything is one tap away. (Walking around the hall was dropped in favour of the approved design. See [DECISIONS.md](DECISIONS.md), number 6.) **Play now** and a party code box sit at the bottom. Low quality uses a still view of the room. The agreed look is in [design/](design/README.md).
 
 ```
 Home
@@ -459,7 +459,7 @@ A real pool hall at night: a pool of warm light over the table and a darker room
 - **Cloth:** fine woven texture, soft sheen, faint chalk marks and wear near the spots.
 - **Table:** wood grain, inlaid sights, leather or metal pockets, visible cushion shape.
 - **Shadows:** soft contact shadows under every ball, matched to the lamps.
-- **Room:** lighting is pre-computed, and the background is softly out of focus while aiming.
+- **Room:** a real 3D model whose light is worked out ahead of time by a path tracer, so it stays sharp from every camera and costs little to draw.
 
 ### 9.3 Rooms
 
@@ -491,7 +491,7 @@ Marks never affect how balls roll. Low quality keeps items 1, 2 and 6 and a simp
 
 ### 9.5 People and hands
 
-- **Your hands:** a realistic bridge hand on the cloth, changing to a rail bridge or raised bridge when the shot needs it, plus the grip hand when standing. Skin tone can be set in Settings.
+- **Your hands:** a realistic bridge hand on the cloth, changing to a rail bridge or raised bridge when the shot needs it, plus the grip hand when standing. Hands are placed from where the cue is, so they always hold it. Skin tone and body can be set in Settings.
 - **Opponents:** full figures who walk around the table, study angles, chalk up, get down, make practice strokes and react. They stand back when it is your turn and never block your view.
 - **Style:** realistic proportions and materials, slightly simplified faces. Aiming for perfect human faces tends to look unsettling and costs too much on phones, so effort goes into clothing, posture, hands and movement.
 - **Speech:** short captions with a personality, at most one every few shots. Can be turned off.
@@ -499,6 +499,8 @@ Marks never affect how balls roll. Low quality keeps items 1, 2 and 6 and a simp
 - **Not on phones by default:** figures are off and never downloaded unless the player turns them on. See [9.7](#97-quality-levels).
 
 ### 9.6 Animation
+
+**The controls are real objects too.** Power is a rendered cue drawn back from a ball, spin is set on a rendered cue ball, and chalk is a rendered cube. Key hints run along the bottom where there is a keyboard.
 
 - **Shooting:** one continuous movement, the same shot seen from any view ([section 8](#8-cameras)):
   1. **Settle:** the bridge hand lands on the cloth and the cue comes level.
@@ -752,12 +754,12 @@ This runs in a background thread so the display never stutters.
 
 ### 13.3 Levels
 
-Starting values, to be tuned by automated matches [T].
+Tuned by automated matches ([13.6](#136-acceptance-targets)).
 
 | | Rookie | Casual | Club | Pro | Master |
 |---|---|---|---|---|---|
-| Aim error (standard deviation) | 0.35° | 0.20° | 0.11° | 0.06° | 0.035° |
-| Speed error | 15% | 10% | 6% | 4% | 2.5% |
+| Aim error (standard deviation) | 0.37° | 0.20° | 0.133° | 0.084° | 0.041° |
+| Speed error | 15% | 10% | 6.5% | 4% | 2.5% |
 | Spin use | Almost none | Follow, draw | Some side | Full | Full |
 | Plans ahead | This shot | 1 ball | 2 balls | 3 balls | Whole rack |
 | Plays safe | Never | Rarely | When stuck | Often | Whenever right |
@@ -974,7 +976,7 @@ The game remembers only what is useful, on the player's own device:
 | Build | Vite, pnpm workspaces | Simple and quick |
 | Physics | Own package ([section 4](#4-physics)) | Accuracy and repeatability |
 | Background work | Web Workers | AI and long predictions never block drawing |
-| Server | Node.js with WebSockets | Shares code with the game |
+| Server | Cloudflare: one Worker for the website, one Durable Object per party. The same room code also runs in a small Node.js server, for your own computer and for tunnels | Free to run, shares code with the game |
 | Data | None. Player data stays in the browser, and live rooms in server memory with a short-lived copy on disk | Nothing to register for, cheap to run, little to go wrong |
 | Offline | Service worker, installable web app | Practice and AI work without a connection |
 | Tests | Vitest, Playwright | Unit and full-browser tests |
@@ -985,7 +987,8 @@ The game remembers only what is useful, on the player's own device:
 rackhouse/
 ├─ apps/
 │  ├─ web/            game client: scene, cameras, controls, menus
-│  └─ server/         party rooms only
+│  ├─ server/         party rooms, and a Node server for running at home
+│  └─ worker/         the same party rooms on Cloudflare
 ├─ packages/
 │  ├─ physics/        simulation, no dependencies
 │  ├─ rules/          referee and one module per mode
@@ -1084,35 +1087,35 @@ Each phase ends with something complete and playable. A phase is finished only w
 *Goal: hitting a ball feels great, and two people can play a proper game on one device.*
 
 **1A. Physics**
-- [ ] Event-based simulator with sliding, rolling, spin and jumps
-- [ ] Cue strike with offset, squirt, elevation, chalk wear and miscue
-- [ ] Jump, swerve and massé shots
-- [ ] Ball, cushion and pocket collisions
-- [ ] Rack generator with seeded gaps
-- [ ] Automated physics and cross-browser tests
+- [x] Event-based simulator with sliding, rolling, spin and jumps
+- [x] Cue strike with offset, squirt, elevation, chalk wear and miscue
+- [x] Jump, swerve and massé shots
+- [x] Ball, cushion and pocket collisions
+- [x] Rack generator with seeded gaps
+- [x] Automated physics and cross-browser tests
 
 **1B. Playing a shot**
-- [ ] 9 ft table and The Rackhouse room, then 7 ft and 8 ft
-- [ ] Aim, fine aim, power, spin and elevation on touch and mouse
-- [ ] Ball in hand
-- [ ] All five guideline levels
-- [ ] All six views, with aiming and shooting working fully in each, by touch and by mouse
-- [ ] Follow and Pocket watching views, and basic replay
+- [x] 9 ft table and The Rackhouse room, then 7 ft and 8 ft
+- [x] Aim, fine aim, power, spin and elevation on touch and mouse
+- [x] Ball in hand
+- [x] All five guideline levels
+- [x] All six views, with aiming and shooting working fully in each, by touch and by mouse
+- [x] Follow and Pocket watching views, and basic replay
 - [ ] Full shooting animation in every view, including break, jump, massé, rail and miscue
 - [ ] Cue, rack and pocket animation, with realistic bridge hands
 - [ ] All chalk effects in [9.4](#94-chalk)
 - [ ] First side-by-side comparison with the visual reference
-- [ ] Impact-based sound and vibration
-- [ ] Low, Medium and High quality, chosen from the device and changeable in Settings
+- [x] Impact-based sound and vibration
+- [x] Low, Medium and High quality, chosen from the device and changeable in Settings
 
 **Checkpoint: feel test.** Five people play the bare table for 10 minutes each, on their own phones. Keep tuning until at least four want to keep hitting balls. Do not start 1C before this passes.
 
 **1C. A real game**
-- [ ] Sandbox: move balls, undo, retry, save layouts
-- [ ] Referee, with 8-ball and 9-ball, Official and House
-- [ ] Same-device play, 1v1 and teams, both turn styles
-- [ ] Match flow: lag, race length, shot clock, concede, rematch
-- [ ] Home, setup, settings and results screens
+- [x] Sandbox: move balls, undo, retry, save layouts
+- [x] Referee, with 8-ball and 9-ball, Official and House
+- [x] Same-device play, 1v1 and teams, both turn styles
+- [x] Match flow: lag, race length, shot clock, concede, rematch
+- [x] Home, setup, settings and results screens
 
 **Done when**
 - All tests in [4.10](#410-physics-acceptance-tests) pass
@@ -1129,32 +1132,32 @@ Each phase ends with something complete and playable. A phase is finished only w
 *Goal: a complete single-player game that also teaches.*
 
 **2A. AI**
-- [ ] Shot planner in a background thread
-- [ ] Five levels, six personalities, human behaviour
-- [ ] Automated tournaments for tuning
-- [ ] AI as opponent and teammate
+- [x] Shot planner in a background thread
+- [x] Five levels, six personalities, human behaviour
+- [x] Automated tournaments for tuning
+- [x] AI as opponent and teammate
 
 **2B. More ways to play**
-- [ ] 10-ball, straight pool, cutthroat, killer
-- [ ] Snooker, with its table and balls
-- [ ] Real stroke mode
+- [x] 10-ball, straight pool, cutthroat, killer
+- [x] Snooker, with its table and balls
+- [x] Real stroke mode
 
 **2C. Teaching and the Fun Table**
-- [ ] Seven lesson courses
-- [ ] Coach: miss explanations, suggestions, match review
-- [ ] At least 20 drills and 20 trick shots
-- [ ] Fun Table: second solver, all pieces in [14.5](#145-fun-table), and ten ready-made tables
-- [ ] Practice overlays and ghost comparison
+- [x] Seven lesson courses
+- [x] Coach: miss explanations, suggestions, match review
+- [x] At least 20 drills and 20 trick shots
+- [x] Fun Table: second solver, all pieces in [14.5](#145-fun-table), and ten ready-made tables
+- [x] Practice overlays and ghost comparison
 
 **2D. The hall**
 - [ ] Walkable hall as the home screen, with a plain menu for quick access
-- [ ] Six opponents as full and simple figures, with movement, reactions and captions. Off and not downloaded by default on phones and tablets
-- [ ] Five more rooms, each with its own table and cloth look
-- [ ] Colour-blind-friendly ball set
-- [ ] Jukebox
-- [ ] Replay studio with video export and photo mode
-- [ ] Save a match and carry on later
-- [ ] Offline play and home-screen install
+- [x] Six opponents as full and simple figures, with movement, reactions and captions. Off and not downloaded by default on phones and tablets
+- [x] Five more rooms, each with its own table and cloth look
+- [x] Colour-blind-friendly ball set
+- [x] Jukebox
+- [x] Replay studio with video export and photo mode
+- [x] Save a match and carry on later
+- [x] Offline play and home-screen install
 
 **Done when**
 - AI meets the targets in [13.6](#136-acceptance-targets)
@@ -1170,17 +1173,17 @@ Each phase ends with something complete and playable. A phase is finished only w
 *Goal: play with your friends, wherever they are.*
 
 **3A. Rooms**
-- [ ] Server running shared physics and rules
-- [ ] Links, codes, QR codes, lobby, host controls
-- [ ] All modes online, teams up to 4v4, AI in empty seats
-- [ ] Live cue movement, emotes, spectators
-- [ ] Reconnection, AI takeover, host handover
+- [x] Server running shared physics and rules
+- [x] Links, codes, QR codes, lobby, host controls
+- [x] All modes online, teams up to 4v4, AI in empty seats
+- [x] Live cue movement, emotes, spectators
+- [x] Reconnection, AI takeover, host handover
 
 **3B. Around the table**
-- [ ] Running score for the evening, rematch, change of mode without leaving the party
+- [x] Running score for the evening, rematch, change of mode without leaving the party
 - [ ] Teammate pointing and suggested lines
-- [ ] Links for layouts, Fun Tables and "try this shot"
-- [ ] Party lock, remove player, mute
+- [x] Links for layouts, Fun Tables and "try this shot"
+- [x] Party lock, remove player, mute
 
 **Done when**
 - A friend goes from tapping a link to sitting in the lobby in under 15 s on a phone
