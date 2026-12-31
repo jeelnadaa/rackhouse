@@ -35,9 +35,9 @@ const q0 = new THREE.Quaternion(), ax = new THREE.Vector3();
 export function spinBall(o: THREE.Object3D, wx: number, wy: number, wz: number, dt: number) { const a = Math.hypot(wx, wy, wz); if (a < 1e-4) return; ax.set(wx / a, wz / a, -wy / a); q0.setFromAxisAngle(ax, a * dt); o.quaternion.premultiply(q0).normalize(); }
 
 export class Balls3D {
-  readonly group = new THREE.Group(); readonly list = new Map<number, Ball3D>(); private shadows: THREE.InstancedMesh; private m = new THREE.Matrix4(); private bin: { dispose(): void }[] = []; private R: number; private lampX: number[]; private lampY: number;
+  readonly group = new THREE.Group(); readonly list = new Map<number, Ball3D>(); private shadows: THREE.InstancedMesh; private m = new THREE.Matrix4(); private bin: { dispose(): void }[] = []; private near!: THREE.BufferGeometry; private far!: THREE.BufferGeometry; private R: number; private lampX: number[]; private lampY: number;
   constructor(ids: number[], R: number, snooker: boolean, clear: boolean, q: Quality, lamps: { x: number[]; y: number }) {
-    this.R = R; this.lampX = lamps.x; this.lampY = lamps.y; const seg = q === 'high' ? [56, 36] : q === 'medium' ? [40, 26] : [28, 18], geo = new THREE.SphereGeometry(R, seg[0], seg[1]); this.bin.push(geo);
+    this.R = R; this.lampX = lamps.x; this.lampY = lamps.y; const seg = q === 'high' ? [56, 36] : q === 'medium' ? [40, 26] : [28, 18], geo = new THREE.SphereGeometry(R, seg[0], seg[1]), far = q === 'low' ? geo : new THREE.SphereGeometry(R, 28, 18); this.bin.push(geo, far); this.near = geo; this.far = far;
     const worn = q === 'low' ? null : wearCanvas(q === 'high' ? 1024 : 512);
     for (const id of ids) {
       const canvas = ballCanvas(id, snooker, clear, q === 'low' ? 512 : 1024), texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = q === 'low' ? 2 : 8;
@@ -50,7 +50,9 @@ export class Balls3D {
     this.shadows = new THREE.InstancedMesh(pg, pm, ids.length * (this.lampX.length + 2)); this.shadows.frustumCulled = false; this.shadows.renderOrder = 1; this.group.add(this.shadows);
   }
   /** Soft shadows thrown by each lamp, plus the dark spot where the ball touches the cloth. */
-  shade() {
+  shade(cam?: THREE.Camera, tall = 1080) {
+    // Rounder than anyone can see is wasted. The simpler ball is used where its edge is out by less than a third of a pixel
+    if (cam && this.near !== this.far) { const px = (cam as THREE.PerspectiveCamera).projectionMatrix.elements[5] * tall * 0.5; for (const b of this.list.values()) { const d = b.mesh.position.distanceTo(cam.position), w = ((this.R * px) / d) * 0.0063 < (b.mesh.geometry === this.far ? 0.36 : 0.3) ? this.far : this.near; if (b.mesh.geometry !== w) b.mesh.geometry = w; } }
     let i = 0; const R = this.R, hide = this.m.makeScale(0, 0, 0).clone();
     for (const b of this.list.values()) {
       const p = b.mesh.position, up = p.y - R, on = b.mesh.visible && up > -0.004; const put = (x: number, z: number, s: number, sx = 1) => { this.m.makeScale(s * sx, 1, s); this.m.setPosition(x, 0.0009 + i * 1e-6, z); this.shadows.setMatrixAt(i++, this.m); };

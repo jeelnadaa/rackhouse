@@ -46,6 +46,8 @@ The full checklist is in [SPEC.md, section 19](SPEC.md#19-build-phases).
 | Spin | 60 shots match the formulas for a sliding ball on arrival, and draw and follow distances match within 5%. Left and right are exact mirror images. Also checked through Alt and the arrow keys in a browser |
 | Players' poses | 48 random shots with both bodies, a third of them raised: no wrist bent over 70°, no elbow folded, both hands on the cue, the back hand 72 to 92% of the way along it, the cue clear of the body, and no fingers in the cloth or on the cue ball |
 | Break, jump and massé | 48 whole strokes with both bodies, from the pull to standing up: both hands on the cue, the bridge stick or planted, the back hand past the middle of the cue, the cue above the cloth and clear of the head, shoulders and hips within 65°, wrists under 75°, no folded elbow, and no sudden jumps of the body |
+| Contact with the table | 36 random shots with both bodies, all the way down and up again: legs and hips no more than 3 cm and fingers no more than 2.2 cm into its outline |
+| Miscues | The cue goes to the side it was hit on, stays above the cloth, and there is only ever one cue |
 | Opponents | Watched in a new window: they get down once, are down before the cue moves, and are in the picture |
 | Guidelines | No line crosses a ball unexplained in 1,500 random aims. 200 random shots: every point of every line is within 1 mm of where the ball really goes |
 | Cushions | 140 bounces agree within 1% with a separate, slower calculation. Hard shots come off shorter, running side opens the angle and check side closes it |
@@ -62,17 +64,20 @@ The full checklist is in [SPEC.md, section 19](SPEC.md#19-build-phases).
 
 ## Known problems
 
-- On a massé far from every rail, the shorter body can only just reach. The back hand sits close to the middle of the cue and can be a few centimetres short of it.
-- A miscue has no movement of its own yet. The tip should be seen skidding off the ball.
-- Thighs and fingers can still brush the edge of the table for a moment while a player gets up or down.
-- On Intel graphics, High with people is not smooth. The latest measurement at 1920 × 1080 was 58 frames a second while waiting and 23 while balls roll, down from 79 and 38 before the new movement and ball surfaces. The computer was short of memory at the time, so how much of that is the new work is not known. An RTX 3070 Ti is unaffected, at 161 and 158. Medium or Low is better there. On a computer with two graphics chips, choose the fast one for the browser in Windows Settings, System, Display, Graphics.
-- The full browser tests take about 9 minutes. All 85 that apply passed in one run on the final code, two at a time, and 2 were skipped because they are for another screen size. With three at a time on a computer short of memory, some gave up waiting for the table to load. The server's speed test also needs a quiet computer.
-- Saving a video needs the graphics chip to itself. On a very busy computer it can fail, and the game then says so.
+- Very far steep shots: the back hand can sit just past the middle of the cue, never nearer the tip than that.
+- On Intel graphics at 1920 × 1080, High with people runs at about 83 frames a second while waiting and 58 while balls roll, by lowering sharpness by itself. The computer was busy with other programs at the time. The default setting there, Medium with simple people, reached 94 and 66. An RTX 3070 Ti reached 155 and 142.
+- The full browser tests take about 13 minutes. All 88 that apply passed in one run on the final code, two at a time, and 2 were skipped because they are for another screen size. With three at a time on a computer short of memory, some gave up waiting for the table to load. The server's speed test also needs a quiet computer.
 - Snooker's rules were written from general knowledge. They have not been checked against the current official rulebook.
 
 ## Log
 
 ### 1 January 2027
+- **Saving a video works when the video chip is stuck.** A jammed MP4 recorder held up every other format started beside it. If nothing arrives, the game now stops them all and records in a format that needs no chip. That takes about ten seconds longer the first time.
+- **Miscues can be seen.** The tip skids off the ball and the player flinches.
+- **Far steep shots** are reached the way people do it: one thigh on the rail, the other foot on the floor, the shoulder turned in.
+- **Nobody goes through the table any more.** Measured against the table's real outline, a thigh was inside the wood in 38 to 58% of the moments checked, and the back hand up to 13 cm in it on the way down. The last entry called this "a moment", which was wrong. Now legs and hips stay within 3 cm and fingers within 2.2 cm of its surface.
+- Fixed a shoulder that flipped between two positions on every frame of a raised shot. It came in with the last update, because the test for standing still only looked at level shots. It now looks at raised ones too.
+- **Smoother on Intel graphics.** While balls roll, 58 frames a second instead of 27 at High, measured one after the other on the same computer. Shadows are redrawn less often, hidden parts of the room are not painted, far balls are simpler, and sharpness settles in about a second and is remembered.
 - **Opponents play again.** Since the movement update they bent down a little, stood up, and repeated that while the ball left on its own. My mistake: only your own player was tested. They now choose a shot, walk to it once, get down and stroke, and a test watches them do it in a window with nothing saved.
 - **You can see them do it.** On their turn, Eye, Standing and Side used to look out from inside their body. The camera now watches from across the table.
 - Friends in a party: a stroke waits up to two seconds for a figure that is still walking. Friends are also shown on the Simple setting, up to three.
