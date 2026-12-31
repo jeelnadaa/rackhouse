@@ -15,8 +15,12 @@
     "tournament": "node tools/tournament.ts"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@gltf-transform/cli": "^4.5.1",
     "@playwright/test": "^1.66.1",
+    "@rackhouse/content": "workspace:*",
+    "@rackhouse/physics": "workspace:*",
+    "@rackhouse/rules": "workspace:*",
     "@types/node": "^26.6.12",
     "@types/ws": "^8.18.2",
     "typescript": "^7.1.2",

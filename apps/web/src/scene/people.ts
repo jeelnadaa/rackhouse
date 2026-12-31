@@ -127,7 +127,7 @@ export class People {
       const goal = me && playing && there ? 1 : 0; p.down = goal > p.down ? Math.min(1, p.down + dt * (first ? 30 : mine ? 3 : 1.5) * pace) : Math.max(0, p.down - dt * 1.7 * pace); const back = me ? g.drawn : 0;
       const top = cam === 'top', arms = first || (top && me) ? 1 : 0, near = st.camera.position.distanceTo(v(p.at.x, 0.4, p.at.z)), show = first ? 1 : top && !me ? 0 : clamp((near - 1.15) / 0.45, 0, 1);
       p.pose({ tip, f, ball, look: me && stage !== 'roll' ? ball.clone().addScaledVector(f, 0.9).setY(0) : hot ?? ball, time: this.t + p.key.length * 3, hx, hz, railTop: st.table.railTop, first: arms, show, cueLen: st.cue.length, elev, stroke: back, dt });
-      if (me && p.down < 0.985 && !first && playing) st.cue.group.visible = false; if (p.cue.group.visible && me && p.down >= 0.985) p.cue.group.visible = false;
+      if (show < 0.5) p.cue.group.visible = false; /* a figure that has faded out leaves the cue behind */ else if (me && p.down < 0.985 && !first && playing) st.cue.group.visible = false; if (me && p.down >= 0.985) p.cue.group.visible = false;
     }
   }
   chalk(id: string) { const p = this.f.get(id); if (p && p.down < 0.3) p.chalking = 0.001; }

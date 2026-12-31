@@ -1,6 +1,7 @@
 import { playShot, type ShotInput, type Table } from '@rackhouse/physics';
 import { ballName, legalTargets, type MatchState, type Ruling } from '@rackhouse/rules';
 import type { ShotResult } from '@rackhouse/physics';
+import type { Shot } from './game.ts';
 /** After a miss, say what actually went wrong, worked out from the shot itself. */
 export function explainMiss(s: MatchState, shot: ShotInput, r: ShotResult, ruling: Ruling, tb: Table): string | null {
   if (ruling.keeps || shot.call === 'safety' || shot.call === 'pushOut' || s.phase !== 'play') return null; if (r.miscue) return 'The tip slipped. Hit closer to the middle of the ball, or chalk up first.';
@@ -17,3 +18,12 @@ export function explainMiss(s: MatchState, shot: ShotInput, r: ShotResult, rulin
 }
 /** Predicted cue ball stop, for overlays. */
 export const cueStops = (s: MatchState, shot: ShotInput, tb: Table, chalk: number) => playShot(s.balls, shot, tb, chalk, { record: false }).final[0].pos;
+
+export interface Moment { shot: Shot; n: number; text: string; cost: number }
+/** The shots of yours that cost the most: what the other side did straight afterwards, and whether you gave them the cue ball. */
+export function moments(log: Shot[], mine: string[], tb: Table): Moment[] {
+  const out: Moment[] = []; log.forEach((s, i) => {
+    const v = s.ruling; if (!v || !mine.includes(s.player) || v.keeps || s.shot.call === 'safety' || s.before.phase !== 'play') return; let taken = 0; for (let k = i + 1; k < log.length && !mine.includes(log[k].player); k++) { taken += log[k].ruling?.legal ? log[k].ruling!.potted.length : 0; if (!log[k].ruling?.keeps) break; }
+    const foul = !v.legal, lost = v.rackWinner !== undefined, cost = taken + (foul ? 1.5 : 0) + (lost ? 6 : 0); if (cost < 1) return; const who = log[i + 1]?.player; const after = lost ? 'It ended the rack.' : taken ? `The other side made ${taken} after it.` : 'It gave away ball in hand.'; void who; out.push({ shot: s, n: i + 1, cost, text: `${explainMiss(s.before, s.shot, s.result, v, tb) ?? (foul ? `${v.title}. ${v.detail}`.trim() : 'You missed.')} ${after}` });
+  }); return out.sort((a, b) => b.cost - a.cost).slice(0, 3).sort((a, b) => a.n - b.n);
+}

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Table } from '@rackhouse/physics';
 import type { Look, Quality } from './looks.ts';
 
@@ -114,6 +115,13 @@ export function buildTable(tb: Table, look: Look, q: Quality): Table3D {
     for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * gap, l = new THREE.Group(); l.position.set(x, look.lampY, 0); if (look.lamp === 'globe') l.add(new THREE.Mesh(ball, bulb)); else { l.add(new THREE.Mesh(shade, shell), new THREE.Mesh(shadeIn, inside)); const b = new THREE.Mesh(ball, bulb); b.position.y = 0.06; l.add(b); } const r = new THREE.Mesh(rod, trim); r.position.y = 0.85; l.add(r); lamps.add(l); }
     const bar = new THREE.Mesh(keep(new THREE.CylinderGeometry(0.014, 0.014, gap * (n - 1) + 0.6, 12)), trim); bar.rotation.z = Math.PI / 2; bar.position.y = look.lampY + 0.3; lamps.add(bar); g.add(lamps);
   }
-  const hl = keep(new THREE.PlaneGeometry(0.004, tb.width)); hl.rotateX(-Math.PI / 2); const headLine = new THREE.Mesh(hl, keep(new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5 }))); headLine.position.set(tb.headString, 0.0012, 0); headLine.visible = false; g.add(headLine);
+  const hl = keep(new THREE.PlaneGeometry(0.004, tb.width)); hl.rotateX(-Math.PI / 2); const headLine = new THREE.Mesh(hl, keep(new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5 }))); headLine.userData.keep = true; headLine.position.set(tb.headString, 0.0012, 0); headLine.visible = false; g.add(headLine);
+  joinUp(g, bin);
   return { group: g, cloth, marks, lamps, railTop, liners, headLine, dispose: () => bin.forEach((b) => b.dispose()) };
+}
+
+/** Pieces that never move and share a material become one, which saves the graphics chip most of its work. */
+function joinUp(g: THREE.Group, bin: { dispose(): void }[]) {
+  const sets = new Map<string, THREE.Mesh[]>(); for (const o of [...g.children]) { const m = o as THREE.Mesh; if (!m.isMesh || m.name || Array.isArray(m.material) || m.children.length || (m as THREE.InstancedMesh).isInstancedMesh || m.userData.keep || m.renderOrder || !m.visible) continue; const k = [(m.material as THREE.Material).uuid, m.castShadow, m.receiveShadow].join(); sets.set(k, [...(sets.get(k) ?? []), m]); }
+  for (const l of sets.values()) { if (l.length < 2) continue; const geos = l.map((m) => { m.updateMatrix(); const q = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(); for (const a of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(a)) q.deleteAttribute(a); if (!q.attributes.uv) q.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(q.attributes.position.count * 2), 2)); if (!q.attributes.normal) q.computeVertexNormals(); q.applyMatrix4(m.matrix); return q; }), all = mergeGeometries(geos); geos.forEach((q) => q.dispose()); if (!all) continue; bin.push(all); const o = new THREE.Mesh(all, l[0].material); o.castShadow = l[0].castShadow; o.receiveShadow = l[0].receiveShadow; l.forEach((m) => g.remove(m)); g.add(o); }
 }

@@ -327,7 +327,7 @@ Each cue has one fixed design, so players can tell the four apart at a glance.
 | Move the camera | Two-finger drag, pinch | Right-drag, scroll wheel |
 
 - Touch targets are at least 44 px. The finger must never cover the ball being aimed at.
-- Phones work in both landscape and portrait. In portrait the table runs up the screen.
+- Phones are played sideways only. Held upright, the game asks for the phone to be turned.
 - Left-handed layout mirrors all edge controls.
 
 ### 6.3 Stroke modes

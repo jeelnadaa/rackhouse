@@ -1,0 +1,8 @@
+import { makeTable, playFun, playShot, rack8, rng, still, isFree, PIECES, type BallState, type Piece, type PieceKind } from '@rackhouse/physics';
+
+/** Checksums for random shots of every kind: spin, jumps, breaks, tight clusters and Fun Tables. Built only from exact arithmetic. */
+export function shots(n: number): string[] {
+  const r = rng(20261231), tb = makeTable({ id: '9ft' }), out: string[] = []; const dir = () => { for (;;) { const x = r() * 2 - 1, y = r() * 2 - 1, l = Math.sqrt(x * x + y * y); if (l > 0.1 && l < 1) return { x: x / l, y: y / l }; } };
+  for (let i = 0; i < n; i++) { let b: BallState[]; if (i % 25 === 0) b = [still(0, -0.7, (r() - 0.5) * 0.4), ...rack8(tb, i + 1).filter((q) => q.id)]; else { b = [still(0, (r() - 0.5) * 2.2, (r() - 0.5) * 1)]; for (let k = 1; k < 9; k++) { const x = (r() - 0.5) * 2.4, y = (r() - 0.5) * 1.1; if (isFree(b, x, y, tb)) b.push(still(k, x, y)); } } const jump = i % 7 === 0; out.push(playShot(b, { aim: i % 25 === 0 ? { x: 1, y: 0 } : dir(), cueSpeed: i % 25 === 0 ? 8 : 0.3 + r() * 5, tip: { side: (r() - 0.5) * 0.8, vertical: (r() - 0.5) * 0.8 }, elevation: jump ? 0.4 + r() * 0.8 : 0.035, cue: i % 25 === 0 ? 'break' : jump ? 'jump' : 'standard' }, tb).checksum); }
+  const kinds = Object.keys(PIECES) as PieceKind[]; for (let i = 0; i < 30; i++) { const p: Piece[] = Array.from({ length: 5 }, (_, k) => ({ k: kinds[(i * 5 + k) % kinds.length], x: -0.7 + k * 0.42, y: (r() - 0.5) * 0.7, r: r() * 6, h: 0, s: 1 })); out.push(playFun([still(0, -1.1, 0), still(1, 1.1, 0.3)], { aim: dir(), cueSpeed: 1 + r() * 4, tip: { side: 0, vertical: 0 }, elevation: 0.035, cue: 'standard' }, tb, p, { phase: r() * 5, maxTime: 6 }).checksum); } return out;
+}

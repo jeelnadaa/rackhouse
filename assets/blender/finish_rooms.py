@@ -17,6 +17,7 @@ for r in ROOMS:
     for k in('extensionsUsed','images','textures','samplers'): j.pop(k,None)
     t=json.dumps(j,separators=(',',':')).encode(); t+=b' '*(-len(t)%4); rest=g[20+n:]; out=struct.pack('<4sII',b'glTF',2,20+len(t)+len(rest))+struct.pack('<I4s',len(t),b'JSON')+t+rest; open(f'{W}/{r}_t.glb','wb').write(out)
     subprocess.run(['node',CLI,'meshopt',f'{W}/{r}_t.glb',f'{PUB}/rooms/{r}.glb','--quantize-texcoord','14','--quantize-position','15'],check=True,stdout=subprocess.DEVNULL)
+    subprocess.run(['node',CLI,'simplify',f'{W}/{r}_t.glb',f'{W}/{r}_v.glb','--ratio','0.3','--error','0.006' if r=='rackhouse' else '0.0012'],check=True,stdout=subprocess.DEVNULL); subprocess.run(['node',CLI,'meshopt',f'{W}/{r}_v.glb',f'{PUB}/rooms/{r}_s.glb','--quantize-texcoord','14','--quantize-position','15'],check=True,stdout=subprocess.DEVNULL) # a lighter copy for Low
     if os.path.exists(f'{W}/{r}_sky.png'): s=Image.open(f'{W}/{r}_sky.png').convert('RGB'); s.save(f'{PUB}/rooms/{r}_sky.webp',quality=82,method=6); s.resize((2048,1024),Image.LANCZOS).save(f'{PUB}/rooms/{r}_skys.webp',quality=78,method=6)
     for l in looks:
         if 'tex' not in l: continue
