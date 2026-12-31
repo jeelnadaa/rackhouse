@@ -13,7 +13,7 @@ if ROOM=='rooftop':
     c=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',c); col.objects.link(co); S.camera=co; co.location=(0,0,1.35); co.rotation_euler=(H,0,0); c.type='PANO'
     try: c.panorama_type='EQUIRECTANGULAR'
     except Exception: c.cycles.panorama_type='EQUIRECTANGULAR'
-    k=S.cycles.samples; S.cycles.samples=96; S.cycles.use_denoising=True; S.view_settings.view_transform='Standard'; S.view_settings.exposure=0; S.render.resolution_x=4096; S.render.resolution_y=2048; S.render.image_settings.file_format='PNG'; S.render.filepath=f'{OUT}/{ROOM}_sky.png'; bpy.ops.render.render(write_still=True); S.cycles.samples=k; S.cycles.use_denoising=False; say('sky')
+    k=S.cycles.samples; S.cycles.samples=40; S.cycles.use_denoising=True; S.view_settings.view_transform='Standard'; S.view_settings.exposure=0; S.render.resolution_x=4096; S.render.resolution_y=2048; S.render.image_settings.file_format='PNG'; S.render.filepath=f'{OUT}/{ROOM}_sky.png'; bpy.ops.render.render(write_still=True); S.cycles.samples=k; S.cycles.use_denoising=False; say('sky')
     for o in near: o.hide_render=False
     for o in far: o.hide_render=True; bpy.data.objects.remove(o)
     bpy.data.objects.remove(co)
@@ -43,7 +43,7 @@ for o in src:
     for a in [a for a in me.color_attributes]: me.color_attributes.remove(a)
     ca=me.color_attributes.new('Col','FLOAT_COLOR','CORNER'); c4=[1,1,1,1] if 'tex' in i else [*(i['em'] if i['kind']=='glow' else i['col']),1]
     if 'em' in i and i['kind']!='glow' and sum(i['em'])>0: c4=[a+b for a,b in zip(c4,[*i['em'],0])]
-    if i.get('kind')=='glow': m_=max(max(c4[:3]),1e-6); c4=[c4[0]/m_,c4[1]/m_,c4[2]/m_,1]
+    if i.get('kind')=='glow': m_=max(max(c4[:3]),1e-6); q_=min(1,max(.22,m_/9)); c4=[c4[0]/m_*q_,c4[1]/m_*q_,c4[2]/m_*q_,1] # dim things such as a television stay dim
     if i.get('kind')=='art': c4=[1,1,1,1]
     ca.data.foreach_set('color',np.tile(np.array(c4,'f4'),nl)); me.materials.clear(); me.materials.append(mat); me.transform(mw); n=bpy.data.objects.new('p',me); n['k']=k; parts.append((n,k)); tris+=sum(len(p.vertices)-2 for p in me.polygons)
 for o in src:

@@ -1,9 +1,9 @@
-# Making the rooms and controls
+# Making the rooms, people and controls
 
-Needs Blender 5.3, Python with numpy, scipy and Pillow, and a folder of ambientCG materials (see ../LICENSES.md).
+Needs Blender 5.3, Python with numpy, scipy and Pillow, and a folder of ambientCG materials. The people also need the MPFB add-on and the MakeHuman system assets. See [../LICENSES.md](../LICENSES.md) for where each comes from.
 
-    blender -b --factory-startup -P rooms.py -- <room> <work dir> <materials dir> 2048 256 bake
-    python finish_rooms.py <materials dir> <work dir> ../../apps/web/public <room...>
+    bash make_rooms.sh  <materials dir> <work dir> [room...]
+    bash make_people.sh <MPFB profile dir> <work dir> [name...]
     blender -b --factory-startup -P hud.py -- <materials dir> <out dir>
 
 `rooms.py` builds a room, `bake.py` works out its light and joins it into one mesh, and `finish_rooms.py` makes the files the game downloads.

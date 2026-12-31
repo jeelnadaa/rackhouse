@@ -21,6 +21,8 @@ export class Cue3D {
     const ring = mat({ color: L.ring, metalness: 1, roughness: 0.22 }); part(0.52, 0.528, ring, 0.0003); part(0.528, 0.68, mat({ color: L.wood, roughness: 0.22, map: tex('/tex/dark.webp', true, 2) })); part(0.68, 0.686, ring, 0.0004); part(0.686, 0.88, mat({ color: L.wrap, roughness: 0.9, normalMap: tex('/tex/cloth_n.webp', false, 6) }), 0.0003); part(0.88, 0.886, ring, 0.0004); part(0.886, 0.985, this.mats[4]); part(0.985, 1, mat({ color: 0x0c0b0a, roughness: 0.7 }), 0.0002);
     const end = new THREE.CircleGeometry(L.butt, 18); end.translate(0, 0, L.len); this.geos.push(end); this.group.add(new THREE.Mesh(end, this.mats[this.mats.length - 1]));
   }
+  /** Change cue only when it is a different one. */
+  set2(id: CueId) { if (id !== this.id) this.set(id); }
   get length() { return LOOKS[this.id].len; }
   chalk(v: number) { this.tip.color.setRGB(0.3 - 0.16 * v + (1 - v) * 0.12, 0.33 + 0.2 * v, 0.33 + 0.42 * v); }
   /** aim is a unit vector in table space. back is how far the tip is behind the ball's surface. */
