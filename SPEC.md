@@ -138,9 +138,9 @@ SI units throughout: metres, kilograms, seconds, radians.
 | Ball–ball restitution | 0.92–0.98 [S] | 0.95 |
 | Ball–ball friction | 0.03–0.08 [S] | falls with surface speed, 0.08 slow to 0.03 fast [T] |
 | Cloth sliding friction | 0.15–0.40 [S] | 0.20 [S] |
-| Cloth rolling resistance | 0.005–0.015 [S] | 0.010 |
+| Cloth rolling resistance | 0.005–0.015 [S] | 0.0115 on medium cloth |
 | Side-spin slowdown | 5–15 rad/s² [S] | 10 rad/s² |
-| Cushion restitution | 0.6–0.9 [S] | 0.75, dropping at high speed [T] |
+| Cushion restitution | 0.6–0.9 [S] | 0.9 of the energy-based kind, dropping at high speed [T]. A rolling ball keeps about half its speed in all |
 | Ball–slate restitution | 0.5–0.7 [S] | 0.6 |
 | Cue tip restitution (leather) | 0.71–0.75 [S] | 0.73 |
 | Cue tip friction | 0.6 [S] | 0.6 |
@@ -345,6 +345,8 @@ The cue ball lifts, follows the finger, and cannot be put where it overlaps a ba
 
 ## 7. Guidelines
 
+The lines are drawn at the height of the balls' centres, so they meet the balls and pockets exactly in every view.
+
 The guideline is **calculated by the real simulation** using the current power, spin and elevation. With draw set, the line shows the cue ball coming back.
 
 Before the cue is pulled back there is no power yet, so the line is drawn for the power last used, or last pulled to and let down again. A white mark beside the power cue shows which.
@@ -480,7 +482,7 @@ Each room has small signs of life, such as a flickering sign, candlelight, drift
 
 Chalk is what makes a close-up feel real, so it gets its own list. All of it is in Phase 1.
 
-1. **Chalking the tip.** A hand lifts the cube from the rail and turns it on the tip with a few brushing strokes. Dust falls and there is a dry squeak. It takes about 1.5 s, can be skipped, and can be done while waiting.
+1. **Chalking the tip.** The player stands up straight with the cue upright, and the other hand works the cube on the tip ([9.6](#96-animation)). Dust falls and there is a dry squeak. It takes about 3 s with a person shown and 2 s without. It can be cut short by aiming or shooting, and can be done while waiting.
 2. **The tip.** Fresh chalk is bright and even. It wears patchy as shots are played, matching the grip in [4.4](#44-cue-strike).
 3. **The strike.** A small burst of chalk-coloured dust leaves the tip, drifts through the lamp light and settles. It is stronger with power and with fresh chalk.
 4. **The cue ball.** A faint smudge stays where the tip struck and rolls with the ball. It fades over several shots.
@@ -512,6 +514,23 @@ Marks never affect how balls roll. Low quality keeps items 1, 2 and 6 and a simp
   5. **Follow-through:** long and smooth for follow, short for stop, a quick snap back for draw.
   6. **Stand up:** the hand lifts and the cue clears the table before any ball can reach it.
 - **Shots with their own movement:** break (longer, harder, body rising), jump (steep cue, short jab), massé (near-upright cue, raised bridge), rail shots (hand on the wood), stretched shots (mechanical bridge), and miscue (tip skids off).
+- **Every movement below has to look right from every camera: Eye, Standing, Top, Side, Corner and Free.** Check each one before calling a movement done. No body part, cue or stick may pass through the table, a ball or the player, in any view, still or moving. Nobody is ever drawn with parts missing, except your own body in Eye and Standing, where you see your own arms.
+
+| Movement | What it has to look like |
+|---|---|
+| **Walking** | Feet stay where they land, weight shifts from side to side, and the free arm swings. The cue is carried upright. They go round the table, never through it |
+| **Getting down** | Step in, plant the feet, bend from the hips, then the bridge hand reaches over the rail and comes down onto the cloth. The cue swings level last. Standing up is the reverse |
+| **The stroke** | The upper arm stays still and the forearm swings like a pendulum. Practice strokes, a short pause at the back, then a smooth speeding up through the ball. The head stays still. The body comes up only after the follow-through |
+| **Normal reach** | Open bridge on the cloth, about 15 to 25 cm behind the ball |
+| **Ball near the cushion** | Hand flat on the rail, cue between the fingers, slightly raised |
+| **Ball against the cushion** | Fingertips on the rail edge, cue raised just enough to clear it |
+| **Ball close to the player** | Short bridge, grip moved forward, more upright |
+| **Long stretch** | Leaning over the table, one foot off the floor or a leg back, grip near the end of the cue |
+| **Out of reach** | The bridge stick, laid flat and held down by the free hand, elbow out |
+| **Over another ball** | Fingertips only, hand high, cue steep |
+| **Break, jump and massé** | As above under shots with their own movement |
+| **Chalking** | They stand up straight, cue upright in front of them with its butt near the floor or held at the waist, the tip at chest to chin height. The other hand brings the cube down onto the tip and twists it across a few times while the cue turns slowly. A look at the tip, a puff of dust, the cube goes away, and they get back down on the same line |
+
 - **In Top view** the cue, shadow and pull-back stay clearly visible from above. **In Side view** the tip height on the ball can be seen.
 - **Cue:** slight shaft flex on hard hits, lifting to elevate
 - **Chalk:** everything in [9.4](#94-chalk)

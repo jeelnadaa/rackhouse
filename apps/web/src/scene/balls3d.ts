@@ -21,6 +21,14 @@ export function ballCanvas(id: number, snooker: boolean, clear: boolean, w = 102
   }
   return k;
 }
+/** Balls that have been played with: hazy patches, fine scratches and the odd nick. Light is rough, dark is polished. One picture does for all, turned a different way on each ball. */
+function wearCanvas(size: number): HTMLCanvasElement {
+  const k = document.createElement('canvas'), w = (k.width = size), h = (k.height = size / 2), c = k.getContext('2d')!; let n = 7; const r = () => ((n = (n * 16807) % 2147483647) / 2147483647); c.fillStyle = 'rgb(150,150,150)'; c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 90; i++) { const x = r() * w, y = r() * h, q = (0.03 + r() * 0.09) * w, g = c.createRadialGradient(x, y, 0, x, y, q), v = r() < 0.55 ? 235 : 95; g.addColorStop(0, `rgba(${v},${v},${v},${0.1 + r() * 0.16})`); g.addColorStop(1, `rgba(${v},${v},${v},0)`); for (const dx of [-w, 0, w]) { c.setTransform(1, 0, 0, 1, dx, 0); c.fillStyle = g; c.fillRect(x - q, y - q, 2 * q, 2 * q); } }
+  c.setTransform(1, 0, 0, 1, 0, 0); c.lineCap = 'round'; for (let i = 0; i < 260; i++) { const x = r() * w, y = r() * h, a = r() * 6.283, l = (0.006 + r() * 0.035) * w, b = (r() - 0.5) * l * 0.6; c.strokeStyle = `rgba(245,245,245,${0.1 + r() * 0.3})`; c.lineWidth = Math.max(0.6, (0.4 + r() * 0.8) * w / 1024); c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + Math.cos(a) * l * 0.5 - Math.sin(a) * b, y + Math.sin(a) * l * 0.5 + Math.cos(a) * b, x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke(); }
+  for (let i = 0; i < 40; i++) { c.fillStyle = `rgba(255,255,255,${0.35 + r() * 0.45})`; c.beginPath(); c.arc(r() * w, r() * h, (0.0008 + r() * 0.0016) * w, 0, 7); c.fill(); }
+  return k;
+}
 export interface Ball3D { mesh: THREE.Mesh; id: number; canvas: HTMLCanvasElement; texture: THREE.CanvasTexture; drop: number }
 const q0 = new THREE.Quaternion(), ax = new THREE.Vector3();
 /** Roll the picture on the ball by its real spin. */
@@ -30,9 +38,11 @@ export class Balls3D {
   readonly group = new THREE.Group(); readonly list = new Map<number, Ball3D>(); private shadows: THREE.InstancedMesh; private m = new THREE.Matrix4(); private bin: { dispose(): void }[] = []; private R: number; private lampX: number[]; private lampY: number;
   constructor(ids: number[], R: number, snooker: boolean, clear: boolean, q: Quality, lamps: { x: number[]; y: number }) {
     this.R = R; this.lampX = lamps.x; this.lampY = lamps.y; const seg = q === 'high' ? [56, 36] : q === 'medium' ? [40, 26] : [28, 18], geo = new THREE.SphereGeometry(R, seg[0], seg[1]); this.bin.push(geo);
+    const worn = q === 'low' ? null : wearCanvas(q === 'high' ? 1024 : 512);
     for (const id of ids) {
       const canvas = ballCanvas(id, snooker, clear, q === 'low' ? 512 : 1024), texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = q === 'low' ? 2 : 8;
-      const mat = q === 'high' ? new THREE.MeshPhysicalMaterial({ map: texture, roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1, ior: 1.6 }) : new THREE.MeshStandardMaterial({ map: texture, roughness: 0.09, envMapIntensity: 1.05 });
+      let wear: THREE.CanvasTexture | undefined; if (worn) { wear = new THREE.CanvasTexture(worn); wear.wrapS = THREE.RepeatWrapping; wear.offset.x = (id * 0.381966) % 1; wear.anisotropy = 4; this.bin.push(wear); }
+      const mat = q === 'high' ? new THREE.MeshPhysicalMaterial({ map: texture, roughness: 0.5, roughnessMap: wear, bumpMap: wear, bumpScale: 0.12, clearcoat: 0.72, clearcoatRoughness: 0.24, clearcoatRoughnessMap: wear, envMapIntensity: 0.95, ior: 1.55 }) : new THREE.MeshStandardMaterial({ map: texture, roughness: wear ? 0.34 : 0.2, roughnessMap: wear ?? null, envMapIntensity: 1 });
       const mesh = new THREE.Mesh(geo, mat); mesh.quaternion.random(); this.bin.push(texture, mat); this.group.add(mesh); this.list.set(id, { mesh, id, canvas, texture, drop: 0 });
     }
     const k = document.createElement('canvas'); k.width = k.height = 128; const c = k.getContext('2d')!, g = c.createRadialGradient(64, 64, 4, 64, 64, 64); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.42, 'rgba(0,0,0,.72)'); g.addColorStop(0.72, 'rgba(0,0,0,.2)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128);

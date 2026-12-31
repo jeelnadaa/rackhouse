@@ -7,8 +7,8 @@ export default defineConfig({
   webServer: { command: 'node apps/server/src/main.ts', url: 'http://localhost:8790', env: { PORT: '8790', DATA_DIR: 'tools/scratch/e2e-rooms', JOINS_PER_MINUTE: '500' }, reuseExistingServer: false },
   projects: [
     { name: 'desktop', testIgnore: /engines|film/, use: { ...devices['Desktop Chrome'], ...gpu, viewport: { width: 1280, height: 720 } } },
-    { name: 'phone', testMatch: /play|access/, use: { ...devices['Pixel 7 landscape'], ...gpu } },
-    { name: 'tablet', testMatch: /play/, use: { ...devices['Galaxy Tab S4 landscape'], ...gpu } },
+    { name: 'phone', testMatch: /play|access|view/, use: { ...devices['Pixel 7 landscape'], ...gpu } },
+    { name: 'tablet', testMatch: /play|view/, use: { ...devices['Galaxy Tab S4 landscape'], ...gpu } },
     { name: 'engines-chromium', testMatch: /engines/, use: { ...devices['Desktop Chrome'], ...gpu } },
     { name: 'engines-firefox', testMatch: /engines/, use: { ...devices['Desktop Firefox'] } },
     { name: 'engines-webkit', testMatch: /engines/, use: { ...devices['Desktop Safari'] } },

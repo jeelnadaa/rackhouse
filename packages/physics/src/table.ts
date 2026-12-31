@@ -26,7 +26,7 @@ export interface TableOptions { id?: TableId; pockets?: PocketCut; cloth?: Cloth
 const SIZE: Record<TableId, [number, number]> = { '7ft': [1.98, 0.99], '8ft': [2.24, 1.12], '9ft': [2.54, 1.27], snooker: [3.569, 1.778] };
 const CUT: Record<PocketCut, [number, number]> = { forgiving: [0.127, 0.137], standard: [0.1155, 0.1285], tight: [0.108, 0.121] };
 const SNOOKER_CUT: Record<PocketCut, [number, number]> = { forgiving: [0.096, 0.106], standard: [0.087, 0.096], tight: [0.082, 0.09] };
-const ROLL: Record<ClothSpeed, number> = { slow: 0.0125, medium: 0.01, fast: 0.0075 };
+const ROLL: Record<ClothSpeed, number> = { slow: 0.014, medium: 0.0115, fast: 0.0085 };
 
 export function makeTable(o: TableOptions = {}): Table {
   const id = o.id ?? '9ft', cut = o.pockets ?? 'standard', snooker = id === 'snooker';
@@ -77,6 +77,6 @@ export function makeTable(o: TableOptions = {}): Table {
   return {
     id, length: L, width: W, ballR: R, ballM: snooker ? 0.142 : 0.17, noseH: 1.27 * R, rails, tips, pockets,
     headString: snooker ? -hx + 0.737 : -L / 4, footSpot: snooker ? hx - 0.324 : L / 4, dRadius: snooker ? 0.292 : 0,
-    muSlide: 0.2, muRoll: ROLL[o.cloth ?? 'medium'] * f1, spinDecel: 10, eBall: 0.95, eCushion: 0.95 * f2, muCushion: 0.2, eSlate: 0.6, jaw: o.jaw ?? 1, climb: o.climb ?? 0.55,
+    muSlide: 0.2, muRoll: ROLL[o.cloth ?? 'medium'] * f1, spinDecel: 10, eBall: 0.95, eCushion: 0.9 * f2, muCushion: 0.2, eSlate: 0.6, jaw: o.jaw ?? 1, climb: o.climb ?? 0.55,
   };
 }

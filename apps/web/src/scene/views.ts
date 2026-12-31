@@ -6,6 +6,8 @@ export interface ViewInput { view: ViewId; aim: { x: number; y: number }; cue: T
 /** Where the camera wants to be, and the easing that gets it there. */
 export class Views {
   readonly pos = new THREE.Vector3(0, 1.3, 2.4); readonly target = new THREE.Vector3(); readonly up = new THREE.Vector3(0, 1, 0); fov = 45; orbit = { yaw: 0.6, pitch: 0.55, dist: 2.7 }; zoom = 1; pitch = 0; cut = true; private tb: Table;
+  /** The size of the picture, and how much of each edge the controls take up, in pixels. */
+  pad = { l: 0, r: 0, t: 0, b: 0, w: 1600, h: 900 };
   constructor(tb: Table) { this.tb = tb; }
   setTable(tb: Table) { this.tb = tb; this.cut = true; }
   want(i: ViewInput) {
@@ -14,7 +16,11 @@ export class Views {
       case 'eye': p.copy(c).addScaledVector(f, -0.66 * this.zoom).add(new THREE.Vector3(0, 0.225 + this.pitch * 0.5 + i.elev * 0.22, 0)); t.copy(c).addScaledVector(f, 0.6).setY(-0.055 - this.pitch * 0.1); fov = 46; break;
       case 'standing': p.copy(c).addScaledVector(f, -1.18 * this.zoom).add(new THREE.Vector3(0, 0.86 + this.pitch * 0.5, 0)); t.copy(c).addScaledVector(f, 0.62).setY(0); fov = 48; break;
       case 'side': p.copy(c).addScaledVector(r, 0.92 * this.zoom).addScaledVector(f, -0.06).add(new THREE.Vector3(0, 0.2 + this.pitch * 0.5, 0)); t.copy(c).addScaledVector(f, 0.16).setY(0.02); fov = 46; break;
-      case 'top': { fov = 30; const half = Math.tan((fov * Math.PI) / 360), need = Math.max((tb.width / 2 + 0.24) / half, (tb.length / 2 + 0.26) / half / i.aspect); p.set(0, need * this.zoom, 0.0001); t.set(0, 0, 0); up.set(0, 0, -1); break; }
+      case 'top': {
+        // The table fills the space the controls leave free, so that none of them covers a pocket
+        fov = 30; const { l, r: rt, t: tp, b: bt, w, h } = this.pad, half = Math.tan((fov * Math.PI) / 360), px = Math.min((w - l - rt) / (tb.length + 0.38), (h - tp - bt) / (tb.width + 0.38)), high = h / (2 * half * px), near = Math.max(0, Math.min(1, (1 - this.zoom) / 0.4)); /* closer in, it moves over to the cue ball */
+        t.set(c.x * near - ((l - rt) / 2 / px) * this.zoom, 0, c.z * near - ((tp - bt) / 2 / px) * this.zoom); p.set(t.x, high * this.zoom, t.z + 0.0001); up.set(0, 0, -1); break;
+      }
       case 'corner': p.set(-tb.length / 2 - 0.72, 1.12, tb.width / 2 + 0.72).multiplyScalar(this.zoom * wide); t.set(0.12, -0.05, 0); fov = 46; break;
       case 'free': { const o = this.orbit, d = o.dist * this.zoom; p.set(Math.cos(o.yaw) * Math.cos(o.pitch) * d, Math.sin(o.pitch) * d, Math.sin(o.yaw) * Math.cos(o.pitch) * d); t.set(0, 0.02, 0); fov = 46; break; }
       case 'follow': { const l = i.look ?? c; t.copy(l); p.copy(l).add(new THREE.Vector3(-0.55 * f.x, 0.42, -0.55 * f.z)); fov = 48; break; }

@@ -45,10 +45,11 @@ The full checklist is in [SPEC.md, section 19](SPEC.md#19-build-phases).
 | Physics | Known results for rolling, stopping, angles, spin, cushions, jumps and pockets. Energy never rises and balls never overlap |
 | Spin | 60 shots match the formulas for a sliding ball on arrival, and draw and follow distances match within 5%. Left and right are exact mirror images. Also checked through Alt and the arrow keys in a browser |
 | Guidelines | 200 random shots: every point of every line is within 1 mm of where the ball really goes |
+| Cushions | 140 bounces agree within 1% with a separate, slower calculation. Hard shots come off shorter, running side opens the angle and check side closes it |
 | Same result everywhere | 1,530 random shots are identical in Chromium, Firefox, WebKit and Node |
 | Rules | Every foul, choice and way to win, plus whole random matches in all seven games |
 | Lessons and tricks | All 51 set-ups have a recorded shot that works. All 200 drill set-ups can be done. All 10 Fun Table goals can be reached |
-| Computer players | 8-ball, with no errors. The weaker level won 28.0% (Rookie v Casual), 27.3% (Casual v Club), 25.8% (Club v Pro) and 32.1% (Pro v Master), against a target of 25 to 40%. Rookie beat Master in 3.4%. 1,000 racks each, but only 500 for Rookie v Master. Casual v Club and above were played just before Rookie's last adjustment, which does not affect them |
+| Computer players | 8-ball on the current physics, with no errors. The weaker level won 28.5% (Rookie v Casual), 25.5% (Casual v Club), 26.0% (Club v Pro) and 35.7% (Pro v Master), against a target of 25 to 40%. Rookie beat Master in 4.5%, against 1 to 5%. 400 racks each, 200 for Rookie v Master, so each figure could be about 5 points out |
 | Parties, Node server | Cheating, floods, dropped connections and restarts. 200 matches at once: typical answer 5 ms, 95% within 56 ms |
 | Parties, Cloudflare | Joining, separate parties, rubbish input, tunnel addresses, a restart in mid-match, and a whole match against two Master players |
 | Hands | At 72 random shots on both sizes of table, both hands were always on the cue or the bridge stick |
@@ -85,4 +86,11 @@ The full checklist is in [SPEC.md, section 19](SPEC.md#19-build-phases).
   - The guideline assumed 42% power until the cue was pulled back. At 80% the cue ball then left about 17° away from the line. It now uses the power last used or pulled to, with a mark that shows it.
 - Smoother play, at 1920 × 1080 on High with people. On an RTX 3070 Ti, rolling balls went from 38 to 159 frames a second. On Intel graphics, waiting to shoot went from 39 to 79, but rolling balls only reach 38.
 - Alt and the arrow keys set spin.
+- New cushions, worked out in small steps with the cloth rubbing at the same time. The old ones made check side too weak and hard shots come off too wide. They now agree within 1% with a separate, careful version of a published model.
+- Cloth is about 15% slower, and a full-power shot runs 3.9 table lengths instead of 4.0.
+- Fixed two old physics faults the new tests found: a ball rising past the point of a pocket jaw could stick to it, and a very hard straight shot could flicker in and out of the pocket. All lesson, trick and Fun Table demonstrations were found again on the new physics.
+- Guidelines are drawn at the height of the balls' centres. Painted on the cloth, they looked up to 10 mm out from above. The longest one also shows where balls stop.
+- From above, players are whole instead of a pair of arms, and no control covers a pocket.
+- Zooming at the table moves the table only, not the buttons.
+- Balls have a slightly worn surface with softer reflections.
 - Made parties run on Cloudflare, with invite links that match whatever address is in use.

@@ -115,25 +115,41 @@ function hitBalls(a: B, b: B, tb: Table): number {
   return vn;
 }
 
+/** Slices of the normal push. More changes the answer by less than 1 part in 1,000. */
+const PRESS = 40;
+/**
+ * A ball pressed into the rubber and pushed out again, in small slices. While it is pressed, the nose rubs on the ball and
+ * holds it down, and the cloth under it rubs too. Doing all that in one step made check side too weak, and hard shots come off too wide.
+ * Method: Mathavan, Jackson and Parkin (2010), which matched high-speed film for up to 2.5 m/s into the cushion.
+ */
 export function hitCushion(b: Pick<B, 'm' | 'z' | 'vx' | 'vy' | 'vz' | 'wx' | 'wy' | 'wz'>, hx: number, hy: number, tb: Table, jaw: boolean): number {
-  const R = tb.ballR;
+  const R = tb.ballR, onCloth = b.m !== FALL && b.z <= 0;
   let nz = b.m === FALL ? 0 : (b.z + R - tb.noseH) / R; if (nz > 0.95) nz = 0.95; // inside a pocket the jaw is a plain wall
-  const f = Math.sqrt(1 - nz * nz), nx = hx * f, ny = hy * f;
-  const vn = -(b.vx * nx + b.vy * ny + b.vz * nz);
-  let e = tb.eCushion - 0.04 * vn; if (e < 0.55) e = 0.55; if (jaw) e *= tb.jaw; // jaws are backed by wood, so they give less back
-  let part = e * vn; if (part < MIN_PART) part = MIN_PART;
-  const jn = vn + part;
-  let tx = b.vx + vn * nx - R * (b.wy * nz - b.wz * ny), ty = b.vy + vn * ny - R * (b.wz * nx - b.wx * nz), tz = b.vz + vn * nz - R * (b.wx * ny - b.wy * nx);
-  const s = Math.sqrt(tx * tx + ty * ty + tz * tz);
-  let jt = 0;
-  if (s > 1e-9) { tx /= s; ty /= s; tz /= s; jt = tb.muCushion * jn; const stick = (2 * s) / 7; if (jt > stick) jt = stick; }
-  b.vx += jn * nx - jt * tx; b.vy += jn * ny - jt * ty; b.vz += jn * nz - jt * tz;
-  const k = (2.5 * jt) / R;
-  b.wx += k * (ny * tz - nz * ty); b.wy += k * (nz * tx - nx * tz); b.wz += k * (nx * ty - ny * tx);
-  if (b.m !== FALL && b.z <= 0) {
-    b.z = 0;
-    if (b.vz < 0) { const down = -b.vz; b.vz = down > 0.6 ? 0.3 * down : 0; slatePush(b, down + b.vz, tb); } else if (b.vz < 0.12) b.vz = 0;
+  let f = Math.sqrt(1 - nz * nz), nx = hx * f, ny = hy * f, vn = -(b.vx * nx + b.vy * ny + b.vz * nz);
+  if (vn <= 0) { nz = 0; f = 1; nx = hx; ny = hy; vn = -(b.vx * nx + b.vy * ny); } // hopping up past the point of a jaw: it meets the side of it
+  // Rubber gives less back the harder it is hit. Jaws are backed by wood, so they are duller from the start.
+  let e = tb.eCushion; if (jaw) e = (e - 0.2) * tb.jaw; else if (vn > 2.5) e -= 0.04 * (vn - 2.5); if (e < 0.55) e = 0.55;
+  if (vn < MIN_PART) { const j = vn > -MIN_PART ? vn + MIN_PART : 0; b.vx += j * nx; b.vy += j * ny; b.vz += j * nz; if (onCloth) b.vz = 0; return vn; }
+  let into = vn, stored = 0, give = -1, pressed = 0; const slice = vn / PRESS;
+  for (let i = 0; i < 8 * PRESS; i++) {
+    if (give < 0 && into <= slice * 1e-3) give = e * e * stored; // fully pressed in: this much energy comes back out
+    let dp = slice;
+    if (give >= 0) { const out = -into, s = Math.sqrt(out * out + 2 * give) - out; if (s <= dp) dp = s; } else if (into < dp) dp = into;
+    if (!(dp > 1e-12)) break;
+    const was = into;
+    let tx = b.vx + into * nx - R * (b.wy * nz - b.wz * ny), ty = b.vy + into * ny - R * (b.wz * nx - b.wx * nz), tz = b.vz + into * nz - R * (b.wx * ny - b.wy * nx);
+    const s = Math.sqrt(tx * tx + ty * ty + tz * tz);
+    b.vx += dp * nx; b.vy += dp * ny; b.vz += dp * nz;
+    if (s > 1e-9) {
+      tx /= s; ty /= s; tz /= s; let jt = tb.muCushion * dp; const stick = (2 * s) / 7; if (jt > stick) jt = stick;
+      b.vx -= jt * tx; b.vy -= jt * ty; b.vz -= jt * tz;
+      const k = (2.5 * jt) / R; b.wx += k * (ny * tz - nz * ty); b.wy += k * (nz * tx - nx * tz); b.wz += k * (nx * ty - ny * tx);
+    }
+    if (onCloth && b.vz < 0) { const down = -b.vz; pressed += down; b.vz = 0; slatePush(b, down, tb); }
+    into = -(b.vx * nx + b.vy * ny + b.vz * nz);
+    const work = ((was + into) / 2) * dp; if (give < 0) stored += work; else { give += work; if (give <= 1e-12) break; }
   }
+  if (onCloth) { if (pressed > 0.6) b.vz = 0.12 * pressed; else if (b.vz < 0.12) b.vz = 0; } // a hard hit squeezes the ball against the slate, and it hops a few millimetres
   return vn;
 }
 
@@ -276,12 +292,12 @@ export function simulate(balls: BallState[], tb: Table, o: SimOptions = {}): Sim
         if (w === 3000) {
           // Leather or rubber at the back takes most of the speed
           const v = b.vx * k.dirX + b.vy * k.dirY; ev = { type: 'liner', t: now, ball: b.id, pocket: b.hole, speed: v };
-          b.vx -= 1.38 * v * k.dirX; b.vy -= 1.38 * v * k.dirY; b.vx *= 0.9; b.vy *= 0.9; b.vz *= 0.8; b.wx *= 0.5; b.wy *= 0.5; b.wz *= 0.5;
+          b.vx -= 1.2 * v * k.dirX; b.vy -= 1.2 * v * k.dirY; b.vx *= 0.9; b.vy *= 0.9; b.vz *= 0.8; b.wx *= 0.5; b.wy *= 0.5; b.wz *= 0.5;
         } else {
           let nx = b.x - k.x, ny = b.y - k.y; const l = Math.sqrt(nx * nx + ny * ny); nx /= l; ny /= l;
           const v2 = b.vx * b.vx + b.vy * b.vy, lift = b.z < 0 ? -2 * G * b.z : 0, vn = b.vx * nx + b.vy * ny;
           if (b.z > -tb.climb * R && v2 > lift * 1.6 + 0.0009) {
-            const f = Math.sqrt((v2 - lift) / v2) * 0.92; b.vx *= f; b.vy *= f; b.z = 0; b.vz = 0; b.m = SLIDE; ev = { type: 'rattle', t: now, ball: b.id, pocket: b.hole }; b.hole = -1;
+            const f = Math.sqrt((v2 - lift) / v2) * 0.92; b.vx *= f; b.vy *= f; b.z = 0; b.vz = 0; b.m = SLIDE; b.x = k.x + nx * (k.r + 1e-7); b.y = k.y + ny * (k.r + 1e-7); /* clear of the lip, so that it is out once and does not flicker in and out in the same instant */ ev = { type: 'rattle', t: now, ball: b.id, pocket: b.hole }; b.hole = -1;
           } else { b.vx -= 1.4 * vn * nx; b.vy -= 1.4 * vn * ny; if (vn < 0.05) { b.vx -= 0.03 * nx; b.vy -= 0.03 * ny; } }
         }
         refresh(p); if (ev) { events.push(ev); if (o.stop?.(ev)) stopped = true; } continue;
