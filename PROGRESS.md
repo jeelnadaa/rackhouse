@@ -43,6 +43,8 @@ The full checklist is in [SPEC.md, section 19](SPEC.md#19-build-phases).
 | Area | Result |
 |---|---|
 | Physics | Known results for rolling, stopping, angles, spin, cushions, jumps and pockets. Energy never rises and balls never overlap |
+| Spin | 60 shots match the formulas for a sliding ball on arrival, and draw and follow distances match within 5%. Left and right are exact mirror images. Also checked through Alt and the arrow keys in a browser |
+| Guidelines | 200 random shots: every point of every line is within 1 mm of where the ball really goes |
 | Same result everywhere | 1,530 random shots are identical in Chromium, Firefox, WebKit and Node |
 | Rules | Every foul, choice and way to win, plus whole random matches in all seven games |
 | Lessons and tricks | All 51 set-ups have a recorded shot that works. All 200 drill set-ups can be done. All 10 Fun Table goals can be reached |
@@ -56,7 +58,8 @@ The full checklist is in [SPEC.md, section 19](SPEC.md#19-build-phases).
 
 ## Known problems
 
-- The full browser tests take about five minutes. All 51 passed in one run on the final code. Run them when the computer is not busy.
+- On Intel graphics, High with people is not smooth: 38 frames a second while balls roll at 1920 × 1080, and 27 while waiting at 2560 × 1440. Medium or Low is better there. On a computer with two graphics chips, choose the fast one for the browser in Windows Settings, System, Display, Graphics.
+- The full browser tests take about seven minutes. All 67 that apply passed in one run on the final code, and 2 were skipped because they are for another screen size. Run them when the computer is not busy.
 - Saving a video needs the graphics chip to itself. On a very busy computer it can fail, and the game then says so.
 - Snooker's rules were written from general knowledge. They have not been checked against the current official rulebook.
 
@@ -71,4 +74,15 @@ The full checklist is in [SPEC.md, section 19](SPEC.md#19-build-phases).
 - Added music, offline play, and browser tests. The tests found two faults that are now fixed: a very quick shot used the previous aim's cue height, and the replay studio could not play or film.
 - Added changeable keys, a bridge stick for long reaches, reactions to good and bad shots, and fires, candles, a television and dust that move. All but the keys and reactions are off on Low.
 - Saving a video could say it had worked when it had not. It now checks, and leaves a download button.
+- Fixed faults found by playing it:
+  - Players flickered, because each frame undid the last one's pose. Standing still now moves them less than 0.6 mm, where it was up to 8.6 mm.
+  - Pressing K did nothing when the tip was already full. It now always chalks, with the chalk held in the fingertips. The first version bent the wrist backwards, and a test caught it.
+  - Choosing Lag stopped the picture. Every option in the Play panel is now opened by a test.
+  - Players had no skin or clothes textures in the built game, because the security rules blocked them.
+  - A called pocket was judged against an older aim, so a good shot could be refused. The call now follows the shot actually played.
+  - Half power was too soft for low spin to draw the ball back. The power curve is firmer in the middle. The spin physics was right and has not changed.
+  - The picture could hitch in mid-shot when a cue first came into view, because its shadow was only then prepared.
+  - The guideline assumed 42% power until the cue was pulled back. At 80% the cue ball then left about 17° away from the line. It now uses the power last used or pulled to, with a mark that shows it.
+- Smoother play, at 1920 × 1080 on High with people. On an RTX 3070 Ti, rolling balls went from 38 to 159 frames a second. On Intel graphics, waiting to shoot went from 39 to 79, but rolling balls only reach 38.
+- Alt and the arrow keys set spin.
 - Made parties run on Cloudflare, with invite links that match whatever address is in use.

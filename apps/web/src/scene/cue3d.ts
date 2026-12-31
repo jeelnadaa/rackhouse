@@ -11,9 +11,15 @@ const LOOKS: Record<CueId, { len: number; tip: number; butt: number; wood: numbe
 /** The cue points along -z, with its tip at the origin. */
 export class Cue3D {
   readonly group = new THREE.Group(); private mats: THREE.Material[] = []; private geos: THREE.BufferGeometry[] = []; private tip!: THREE.MeshStandardMaterial; id: CueId = 'standard'; private fadeTo = 1; private fadeNow = 1;
-  constructor() { this.set('standard'); }
+  private built = new Map<CueId, { parts: THREE.Object3D[]; mats: THREE.Material[]; geos: THREE.BufferGeometry[]; tip: THREE.MeshStandardMaterial }>();
+  /** all: make every cue now, so that changing cue in play costs nothing. */
+  constructor(all = false) { if (all) for (const id of ['lowSquirt', 'break', 'jump'] as const) this.set(id); this.set('standard'); }
+  /** Cues are kept once made. Throwing one away makes the graphics chip prepare it again, which can be seen as a hitch. */
   set(id: CueId) {
-    this.id = id; this.dispose(); this.group.clear(); this.mats = []; this.geos = []; const L = LOOKS[id], at = (t: number) => L.tip + (L.butt - L.tip) * t ** 0.85;
+    this.id = id; let b = this.built.get(id); if (!b) { this.make(id); b = { parts: [...this.group.children].filter((o) => ![...this.built.values()].some((q) => q.parts.includes(o))), mats: this.mats, geos: this.geos, tip: this.tip }; this.built.set(id, b); } for (const [k, q] of this.built) for (const o of q.parts) o.visible = k === id; this.mats = b.mats; this.geos = b.geos; this.tip = b.tip; for (const m of this.mats) m.opacity = this.fadeNow;
+  }
+  private make(id: CueId) {
+    this.mats = []; this.geos = []; const L = LOOKS[id], at = (t: number) => L.tip + (L.butt - L.tip) * t ** 0.85;
     const part = (a: number, b: number, m: THREE.Material, swell = 0) => { const p: THREE.Vector2[] = []; for (let i = 0; i <= 10; i++) { const t = a + ((b - a) * i) / 10; p.push(new THREE.Vector2(at(t) + swell, t * L.len)); } const g = new THREE.LatheGeometry(p, 20); g.rotateX(Math.PI / 2); this.geos.push(g); const o = new THREE.Mesh(g, m); o.castShadow = true; this.group.add(o); };
     const mat = (o: THREE.MeshStandardMaterialParameters) => { const m = new THREE.MeshStandardMaterial({ transparent: true, ...o }); this.mats.push(m); return m; };
     this.tip = mat({ color: 0x4f9fd0, roughness: 1 }); const cap = new THREE.SphereGeometry(L.tip, 16, 8, 0, 7, 0, Math.PI / 2); cap.scale(1, 0.45, 1); cap.rotateX(-Math.PI / 2); cap.translate(0, 0, L.tip * 0.45); this.geos.push(cap); this.group.add(new THREE.Mesh(cap, this.tip));
@@ -22,7 +28,7 @@ export class Cue3D {
     const end = new THREE.CircleGeometry(L.butt, 18); end.translate(0, 0, L.len); this.geos.push(end); this.group.add(new THREE.Mesh(end, this.mats[this.mats.length - 1]));
   }
   /** Change cue only when it is a different one. */
-  set2(id: CueId) { if (id !== this.id) this.set(id); }
+  set2(id: CueId) { if (id === this.id) return false; this.set(id); return true; }
   get length() { return LOOKS[this.id].len; }
   chalk(v: number) { this.tip.color.setRGB(0.3 - 0.16 * v + (1 - v) * 0.12, 0.33 + 0.2 * v, 0.33 + 0.42 * v); }
   /** aim is a unit vector in table space. back is how far the tip is behind the ball's surface. */
@@ -32,7 +38,7 @@ export class Cue3D {
   }
   fade(v: number) { this.fadeTo = v; }
   tick(dt: number) { this.fadeNow += (this.fadeTo - this.fadeNow) * Math.min(1, dt * 14); this.group.visible = this.fadeNow > 0.02; for (const m of this.mats) m.opacity = this.fadeNow; }
-  dispose() { this.mats.forEach((m) => m.dispose()); this.geos.forEach((g) => g.dispose()); }
+  dispose() { for (const b of this.built.values()) { b.mats.forEach((m) => m.dispose()); b.geos.forEach((g) => g.dispose()); } this.built.clear(); }
 }
 /** The cube of chalk on the rail. */
 export function chalkCube(): THREE.Group {

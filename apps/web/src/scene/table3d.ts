@@ -15,10 +15,11 @@ export const P = (x: number, y: number, z = 0) => new THREE.Vector3(x, z, -y);
 export interface Table3D { group: THREE.Group; cloth: THREE.MeshStandardMaterial; marks: Marks; lamps: THREE.Group; railTop: number; liners: THREE.Mesh[]; headLine: THREE.Mesh; dispose(): void }
 
 /** Chalk on the cloth: dots where shots are played, faint tracks where balls run. */
+const TILE = 256;
 export class Marks {
-  readonly canvas = document.createElement('canvas'); readonly texture: THREE.CanvasTexture; private c: CanvasRenderingContext2D; private tb: Table; private s: number; private dirty = false;
+  readonly canvas = document.createElement('canvas'); readonly texture: THREE.CanvasTexture; private c: CanvasRenderingContext2D; private tb: Table; private s: number; private stale = new Set<number>(); private urgent: number[] = []; private tile = document.createElement('canvas'); private tileC: CanvasRenderingContext2D; private tileT: THREE.CanvasTexture; private lines: number[][] = []; private whole = true;
   constructor(tb: Table, big: boolean) {
-    this.tb = tb; this.canvas.width = big ? 2048 : 1024; this.canvas.height = this.canvas.width / 2; this.s = this.canvas.width / (tb.length + 0.2); this.c = this.canvas.getContext('2d')!; this.texture = new THREE.CanvasTexture(this.canvas); this.texture.colorSpace = THREE.SRGBColorSpace; this.texture.anisotropy = 8; this.clear();
+    this.tb = tb; this.canvas.width = big ? 2048 : 1024; this.canvas.height = this.canvas.width / 2; this.s = this.canvas.width / (tb.length + 0.2); this.c = this.canvas.getContext('2d', { willReadFrequently: true })!; this.tile.width = this.tile.height = TILE; this.tileC = this.tile.getContext('2d', { willReadFrequently: true })!; this.tileT = new THREE.CanvasTexture(this.tile); this.tileT.colorSpace = THREE.SRGBColorSpace; this.tileT.generateMipmaps = false; this.texture = new THREE.CanvasTexture(this.canvas); this.texture.colorSpace = THREE.SRGBColorSpace; this.texture.anisotropy = 8; this.clear();
   }
   px(x: number, y: number): [number, number] { return [(x + this.tb.length / 2 + 0.1) * this.s, (this.tb.width / 2 + 0.05 - y) * this.s * ((this.canvas.height / this.s) / (this.tb.width + 0.1))]; }
   clear() {
@@ -31,21 +32,29 @@ export class Marks {
       c.strokeStyle = '#d9efe0'; c.beginPath(); c.moveTo(hx, h0); c.lineTo(hx, h1); c.stroke(); c.beginPath(); c.arc(hx, hc, tb.dRadius * this.s, Math.PI / 2, -Math.PI / 2); c.stroke();
       for (const [x, y] of [[tb.headString, 0], [tb.headString, tb.dRadius], [tb.headString, -tb.dRadius], [0, 0], [tb.length / 4, 0], [tb.footSpot, 0]]) spot(x, y, 0.004);
     } else { spot(tb.footSpot, 0, 0.007); spot(tb.headString, 0, 0.004, 0.3); }
-    this.texture.needsUpdate = true;
+    this.stale.clear(); this.urgent = []; this.lines = []; this.whole = true; this.texture.needsUpdate = true;
   }
+  private touch(u0: number, v0: number, u1: number, v1: number, now = false) { const n = this.canvas.width / TILE, m = this.canvas.height / TILE; for (let y = Math.max(0, Math.floor(v0 / TILE)); y <= Math.min(m - 1, Math.floor(v1 / TILE)); y++) for (let x = Math.max(0, Math.floor(u0 / TILE)); x <= Math.min(n - 1, Math.floor(u1 / TILE)); x++) { const i = y * n + x; if (now) this.urgent.push(i); else this.stale.add(i); } }
   dust(x: number, y: number, amount: number) {
     const c = this.c, [u, v] = this.px(x, y); for (let i = 0; i < 26; i++) { const a = Math.random() * 7, r = Math.random() ** 2 * 0.03 * this.s; c.beginPath(); c.ellipse(u + Math.cos(a) * r, v + Math.sin(a) * r, (0.6 + Math.random() * 2) * this.s * 0.0012, (0.6 + Math.random()) * this.s * 0.0012, a, 0, 7); c.fillStyle = `rgba(200,236,255,${0.12 * amount})`; c.fill(); }
-    const g = c.createRadialGradient(u, v, 0, u, v, 0.02 * this.s); g.addColorStop(0, `rgba(215,240,255,${0.3 * amount})`); g.addColorStop(1, 'rgba(215,240,255,0)'); c.fillStyle = g; c.fillRect(u - 0.02 * this.s, v - 0.02 * this.s, 0.04 * this.s, 0.04 * this.s); this.dirty = true;
+    const g = c.createRadialGradient(u, v, 0, u, v, 0.02 * this.s); g.addColorStop(0, `rgba(215,240,255,${0.3 * amount})`); g.addColorStop(1, 'rgba(215,240,255,0)'); c.fillStyle = g; c.fillRect(u - 0.02 * this.s, v - 0.02 * this.s, 0.04 * this.s, 0.04 * this.s); const w = 0.035 * this.s; this.touch(u - w, v - w, u + w, v + w, true);
   }
-  track(x0: number, y0: number, x1: number, y1: number, a: number) { const c = this.c, [u, v] = this.px(x0, y0), [m, n] = this.px(x1, y1); c.strokeStyle = `rgba(255,255,255,${a})`; c.lineWidth = 0.004 * this.s; c.lineCap = 'round'; c.beginPath(); c.moveTo(u, v); c.lineTo(m, n); c.stroke(); this.dirty = true; }
-  flush() { if (this.dirty) { this.texture.needsUpdate = true; this.dirty = false; } }
+  /** Remembered now, and drawn once the balls have stopped: a track is too faint to be worth slowing a shot for. */
+  track(x0: number, y0: number, x1: number, y1: number, a: number) { if (this.lines.length < 4000) this.lines.push([x0, y0, x1, y1, a]); }
+  /** Send what changed to the graphics chip, a small patch at a time. Sending the whole picture takes long enough to be seen. */
+  flush(gl: THREE.WebGLRenderer, calm: boolean) {
+    if (this.whole) { this.whole = false; return; } // the first picture goes over in one piece, before play
+    if (calm && this.lines.length) { const c = this.c; c.lineCap = 'round'; c.lineWidth = 0.004 * this.s; for (const [x0, y0, x1, y1, a] of this.lines.splice(0, 160)) { const [u, v] = this.px(x0, y0), [m, n] = this.px(x1, y1), w = c.lineWidth; c.strokeStyle = `rgba(255,255,255,${a})`; c.beginPath(); c.moveTo(u, v); c.lineTo(m, n); c.stroke(); this.touch(Math.min(u, m) - w, Math.min(v, n) - w, Math.max(u, m) + w, Math.max(v, n) + w); } }
+    let i = this.urgent.pop(); if (i === undefined && calm && !this.lines.length) { const f = this.stale.values().next(); if (!f.done) { i = f.value; } } if (i === undefined) return; this.stale.delete(i); const n = this.canvas.width / TILE, x = (i % n) * TILE, y = Math.floor(i / n) * TILE; this.tileC.drawImage(this.canvas, x, y, TILE, TILE, 0, 0, TILE, TILE); this.tileT.needsUpdate = true; gl.copyTextureToTexture(this.tileT, this.texture, null, new THREE.Vector2(x, this.canvas.height - y - TILE));
+  }
+  dispose() { this.texture.dispose(); this.tileT.dispose(); }
 }
 
 export function buildTable(tb: Table, look: Look, q: Quality): Table3D {
   const g = new THREE.Group(), hx = tb.length / 2, hy = tb.width / 2, high = q === 'high', railTop = tb.noseH + 0.009, bin: { dispose(): void }[] = [], keep = <T extends { dispose(): void }>(x: T) => { bin.push(x); return x; };
   const wood = keep(new THREE.MeshPhysicalMaterial({ map: tex(`/tex/${look.wood}.webp`, true, 1.15), color: look.woodTint, roughness: 0.55, roughnessMap: tex(`/tex/${look.wood}_r.webp`, false, 1.15), normalMap: high ? tex(`/tex/${look.wood}_n.webp`, false, 1.15) : null, normalScale: new THREE.Vector2(0.35, 0.35), clearcoat: high ? 0.7 : 0, clearcoatRoughness: 0.12, envMapIntensity: 0.9 }));
   const low = keep(new THREE.MeshStandardMaterial({ map: tex(`/tex/${look.wood}.webp`, true, 1.15), color: look.woodTint, roughness: 0.5, envMapIntensity: 0.1, emissive: 0xffd9b0, emissiveMap: tex(`/tex/${look.wood}.webp`, true, 1.15), emissiveIntensity: 0.16 }));
-  const marks = new Marks(tb, high); bin.push(marks.texture);
+  const marks = new Marks(tb, high); bin.push(marks);
   const weave = tex('/tex/cloth_n.webp', false, 1);
   const cloth = keep(new THREE.MeshStandardMaterial({ color: look.cloth, map: marks.texture, normalMap: weave, normalScale: new THREE.Vector2(0.55, 0.55), roughness: 0.96, envMapIntensity: 0.25 }));
   weave.repeat.set(1, 1);

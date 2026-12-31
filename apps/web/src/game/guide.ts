@@ -26,5 +26,7 @@ export function minElevation(balls: BallState[], x: number, y: number, aim: { x:
   for (const b of balls) { if (b.id === 0 || b.motion === 'pocketed' || b.motion === 'off') continue; const px = b.pos.x - sx, py = b.pos.y - sy, k = -(px * aim.x + py * aim.y), off = Math.abs(px * aim.y - py * aim.x); if (k > 0 && k < cueLen && off < R + 0.009) over(Math.max(0.03, k), R + Math.sqrt(Math.max(0, R * R - Math.max(0, off - 0.009) ** 2))); }
   return Math.min(1.2, need);
 }
-export const powerToSpeed = (p: number, max: number) => max * (0.035 + 0.965 * p ** 1.75);
-export const speedToPower = (v: number, max: number) => Math.max(0, Math.min(1, (v / max - 0.035) / 0.965)) ** (1 / 1.75);
+/** Half power is a medium stroke, about 2 m/s off the cue ball. The curve still leaves fine control at the soft end. */
+const CURVE = 1.35;
+export const powerToSpeed = (p: number, max: number) => max * (0.035 + 0.965 * p ** CURVE);
+export const speedToPower = (v: number, max: number) => Math.max(0, Math.min(1, (v / max - 0.035) / 0.965)) ** (1 / CURVE);

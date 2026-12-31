@@ -315,7 +315,7 @@ Each cue has one fixed design, so players can tell the four apart at a glance.
 | Fine aim | Edge wheel | A and D, or hold Shift while dragging |
 | Power | Pull the power bar down, release | Hold click and pull back, or hold Space |
 | Cancel a shot | Slide the power bar back to zero | Right-click or Esc |
-| Spin | Tap cue-ball icon, drag dot | Same, or Alt + drag |
+| Spin | Tap cue-ball icon, drag dot | Same, or Alt + arrow keys (add Shift for small steps), or Alt + drag |
 | Elevation | Slider | Same, or Alt + scroll wheel |
 | Chalk the tip | Tap the chalk cube | K |
 | Stand up, walk round the table | Swipe down, then drag | S, then A and D. W gets back down to aim |
@@ -346,6 +346,8 @@ The cue ball lifts, follows the finger, and cannot be put where it overlaps a ba
 ## 7. Guidelines
 
 The guideline is **calculated by the real simulation** using the current power, spin and elevation. With draw set, the line shows the cue ball coming back.
+
+Before the cue is pulled back there is no power yet, so the line is drawn for the power last used, or last pulled to and let down again. A white mark beside the power cue shows which.
 
 | Level | Before contact | Object ball after contact | Cue ball after contact |
 |---|---|---|---|
