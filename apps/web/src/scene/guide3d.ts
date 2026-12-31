@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 export interface GuidePath { pts: { x: number; y: number; z?: number }[]; colour: number; dash?: boolean; width?: number; alpha?: number; fade?: boolean }
-export interface GuideData { paths: GuidePath[]; ghost?: { x: number; y: number; bad: boolean } | null; land?: { x: number; y: number } | null; /** Where a ball comes to rest. */ stops?: { x: number; y: number }[] }
+export interface GuideData { paths: GuidePath[]; ghost?: { x: number; y: number; bad: boolean } | null; land?: { x: number; y: number } | null; /** Where a ball comes to rest. */ stops?: { x: number; y: number }[]; /** A ball the cue ball flies over. */ over?: number | null }
 /** Aiming lines, drawn at the height of the balls' centres. Painted on the cloth they looked up to 10 mm out from above, because the balls stand taller. */
 export class Guide3D {
   readonly group = new THREE.Group(); private geo = new THREE.BufferGeometry(); private mesh: THREE.Mesh; private ring: THREE.Mesh; private ball: THREE.Mesh; private cross: THREE.Group; private landing: THREE.Mesh; private rest: THREE.Mesh[]; private R: number;

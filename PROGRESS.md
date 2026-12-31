@@ -1,6 +1,6 @@
 # Progress
 
-**Last updated:** 31 December 2026
+**Last updated:** 1 January 2027
 **Now:** the game is built and playable, alone and with friends. It is ready to publish on Cloudflare but has not been published yet.
 
 ## Status
@@ -45,7 +45,9 @@ The full checklist is in [SPEC.md, section 19](SPEC.md#19-build-phases).
 | Physics | Known results for rolling, stopping, angles, spin, cushions, jumps and pockets. Energy never rises and balls never overlap |
 | Spin | 60 shots match the formulas for a sliding ball on arrival, and draw and follow distances match within 5%. Left and right are exact mirror images. Also checked through Alt and the arrow keys in a browser |
 | Players' poses | 48 random shots with both bodies, a third of them raised: no wrist bent over 70°, no elbow folded, both hands on the cue, the back hand 72 to 92% of the way along it, the cue clear of the body, and no fingers in the cloth or on the cue ball |
-| Guidelines | 200 random shots: every point of every line is within 1 mm of where the ball really goes |
+| Break, jump and massé | 48 whole strokes with both bodies, from the pull to standing up: both hands on the cue, the bridge stick or planted, the back hand past the middle of the cue, the cue above the cloth and clear of the head, shoulders and hips within 65°, wrists under 75°, no folded elbow, and no sudden jumps of the body |
+| Opponents | Watched in a new window: they get down once, are down before the cue moves, and are in the picture |
+| Guidelines | No line crosses a ball unexplained in 1,500 random aims. 200 random shots: every point of every line is within 1 mm of where the ball really goes |
 | Cushions | 140 bounces agree within 1% with a separate, slower calculation. Hard shots come off shorter, running side opens the angle and check side closes it |
 | Same result everywhere | 1,530 random shots are identical in Chromium, Firefox, WebKit and Node |
 | Rules | Every foul, choice and way to win, plus whole random matches in all seven games |
@@ -60,14 +62,24 @@ The full checklist is in [SPEC.md, section 19](SPEC.md#19-build-phases).
 
 ## Known problems
 
-- A break, a jump and a massé have the right stance but no movement of their own yet, such as the body rising on a break.
+- On a massé far from every rail, the shorter body can only just reach. The back hand sits close to the middle of the cue and can be a few centimetres short of it.
+- A miscue has no movement of its own yet. The tip should be seen skidding off the ball.
 - Thighs and fingers can still brush the edge of the table for a moment while a player gets up or down.
 - On Intel graphics, High with people is not smooth. The latest measurement at 1920 × 1080 was 58 frames a second while waiting and 23 while balls roll, down from 79 and 38 before the new movement and ball surfaces. The computer was short of memory at the time, so how much of that is the new work is not known. An RTX 3070 Ti is unaffected, at 161 and 158. Medium or Low is better there. On a computer with two graphics chips, choose the fast one for the browser in Windows Settings, System, Display, Graphics.
-- The full browser tests take about 9 minutes. All 82 that apply passed in one run on the final code, two at a time, and 2 were skipped because they are for another screen size. With three at a time on a computer short of memory, some gave up waiting for the table to load. The server's speed test also needs a quiet computer.
+- The full browser tests take about 9 minutes. All 85 that apply passed in one run on the final code, two at a time, and 2 were skipped because they are for another screen size. With three at a time on a computer short of memory, some gave up waiting for the table to load. The server's speed test also needs a quiet computer.
 - Saving a video needs the graphics chip to itself. On a very busy computer it can fail, and the game then says so.
 - Snooker's rules were written from general knowledge. They have not been checked against the current official rulebook.
 
 ## Log
+
+### 1 January 2027
+- **Opponents play again.** Since the movement update they bent down a little, stood up, and repeated that while the ball left on its own. My mistake: only your own player was tested. They now choose a shot, walk to it once, get down and stroke, and a test watches them do it in a window with nothing saved.
+- **You can see them do it.** On their turn, Eye, Standing and Side used to look out from inside their body. The camera now watches from across the table.
+- Friends in a party: a stroke waits up to two seconds for a figure that is still walking. Friends are also shown on the Simple setting, up to three.
+- **No more white line straight through a ball.** Near a cushion the cue was tilted too steeply, up to 39° where 27° clears it, and after a break the guideline kept assuming break power. Together they showed the cue ball flying over the target. The tilt is now exact and break power is not carried over. Real jumps are drawn in orange with a message.
+- **Break, jump and massé** have their own body movement.
+- Above about 50° the stance itself was wrong, which the last entry here missed: the back hand came up to 73 cm off the cue. Steep shots now have their own stance.
+- Also fixed: the cue went up to 17 cm through the table on steep shots, a hard pull drew the tip up to 13 cm behind the front hand, the head followed the cue on every stroke, and the body snapped back when getting up.
 
 ### 31 December 2026
 - Wrote the spec, chose the name, and designed the home and settings screens.

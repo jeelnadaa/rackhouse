@@ -393,8 +393,13 @@ Before the cue is pulled back there is no power yet, so the line is drawn for th
 **The same in every view**
 - Spin, tilt, power, fine aim, chalk, ball in hand and calling a pocket all work, by touch and by mouse.
 - The guideline and ghost ball are drawn correctly for that view, at the level chosen in [section 7](#7-guidelines).
+- A shot that will jump over a ball is drawn in orange and says so. In white it looks like a line straight through the ball.
 - The view can be changed at any time before the strike, even halfway through aiming. Phones start in Top and larger screens in Eye. Players can choose their own starting view in Settings.
 - The same input gives exactly the same shot. The view never affects the physics.
+
+**When someone else is playing**
+- With people shown, Eye, Standing and Side step back to a seat across the table, so you watch them walk round, get down and play. From behind their cue you would be inside them. The seat is chosen for a clear view of the shot, stays behind where people walk, and your own body is not in the picture.
+- Top, Corner and Free stay as they are. Choosing a view during their turn, or "Keep my camera", keeps that view.
 
 **After the strike**
 - The view stays where it is, or moves to one of two watching views: **Follow**, which tracks a ball, or **Pocket**, which looks out from the called pocket. "Keep my camera" stops all automatic movement.
@@ -528,7 +533,10 @@ Marks never affect how balls roll. Low quality keeps items 1, 2 and 6 and a simp
 | **Long stretch** | Leaning over the table, one foot off the floor or a leg back, grip near the end of the cue |
 | **Out of reach** | The bridge stick, laid flat and held down by the free hand, elbow out |
 | **Over another ball** | Fingertips only, hand high, cue steep |
-| **Break, jump and massé** | As above under shots with their own movement |
+| **Break** | A longer bridge and a wider stance. The weight goes back on the pull, then the hips drive forward, the chest and head rise, the elbow comes round the side and the back heel leaves the floor. The cue runs well through where the ball was |
+| **Jump** | Front hand on its fingertips, back hand high with the elbow bent. The head stays still. A short jab stopped by the cloth, then the cue lifts out of the way and the body straightens |
+| **Massé** | Close to the ball, facing it, as upright as both hands allow, head beside the cue. The hand is lower on the cue than usual, because a full cue on end is taller than the player. A short drop, stopped by the cloth, then up |
+| **Raised and out of reach** | Up to about 45° the bridge stick, with a taller head so the cue rests on it. Steeper than that, the front hand is planted on the table to lean on and the cue is played with the other hand alone |
 | **Chalking** | They stand up straight, cue upright in front of them with its butt near the floor or held at the waist, the tip at chest to chin height. The other hand brings the cube down onto the tip and twists it across a few times while the cue turns slowly. A look at the tip, a puff of dust, the cube goes away, and they get back down on the same line |
 
 - **In Top view** the cue, shadow and pull-back stay clearly visible from above. **In Side view** the tip height on the ball can be seen.

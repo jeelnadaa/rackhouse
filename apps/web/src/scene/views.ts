@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import type { Table } from '@rackhouse/physics';
-export type ViewId = 'eye' | 'standing' | 'top' | 'side' | 'corner' | 'free' | 'follow' | 'pocket';
+export type ViewId = 'eye' | 'standing' | 'top' | 'side' | 'corner' | 'free' | 'follow' | 'pocket' | 'watch';
 export const VIEWS: { id: ViewId; name: string }[] = [{ id: 'eye', name: 'Eye' }, { id: 'standing', name: 'Standing' }, { id: 'top', name: 'Top' }, { id: 'side', name: 'Side' }, { id: 'corner', name: 'Corner' }, { id: 'free', name: 'Free' }];
-export interface ViewInput { view: ViewId; aim: { x: number; y: number }; cue: THREE.Vector3; aspect: number; look?: THREE.Vector3; pocket?: number; elev: number }
+export interface ViewInput { view: ViewId; aim: { x: number; y: number }; cue: THREE.Vector3; aspect: number; look?: THREE.Vector3; pocket?: number; /** Where to watch someone else's turn from. */ seat?: THREE.Vector3; elev: number }
 /** Where the camera wants to be, and the easing that gets it there. */
 export class Views {
   readonly pos = new THREE.Vector3(0, 1.3, 2.4); readonly target = new THREE.Vector3(); readonly up = new THREE.Vector3(0, 1, 0); fov = 45; orbit = { yaw: 0.6, pitch: 0.55, dist: 2.7 }; zoom = 1; pitch = 0; cut = true; private tb: Table;
@@ -26,6 +26,7 @@ export class Views {
       case 'corner': p.set(-tb.length / 2 - 0.72, 1.12, tb.width / 2 + 0.72).multiplyScalar(this.zoom * wide); t.set(0.12, -0.05, 0); fov = 46; break;
       case 'free': { const o = this.orbit, d = o.dist * this.zoom; p.set(Math.cos(o.yaw) * Math.cos(o.pitch) * d, Math.sin(o.pitch) * d, Math.sin(o.yaw) * Math.cos(o.pitch) * d); t.set(0, 0.02, 0); fov = 46; break; }
       case 'follow': { const l = i.look ?? c; t.copy(l); p.copy(l).add(new THREE.Vector3(-0.55 * f.x, 0.42, -0.55 * f.z)); fov = 48; break; }
+      case 'watch': { p.copy(i.seat ?? new THREE.Vector3(2.3, 1.38, 1.9)); t.copy(i.look ?? c).multiplyScalar(i.look ? 0.6 : 1).addScaledVector(f, i.look ? 0 : -0.3).setY(i.look ? 0 : 0.12); fov = 42; break; }
       case 'pocket': { const k = tb.pockets[i.pocket ?? 0]; p.set(k.x + k.dirX * 0.32, 0.3, -(k.y + k.dirY * 0.32)); t.copy(i.look ?? c).lerp(new THREE.Vector3(k.x, 0, -k.y), 0.35); fov = 50; break; }
     }
     // The close views get up with the player. From the others you can see them do it.

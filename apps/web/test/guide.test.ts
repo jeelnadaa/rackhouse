@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CUES, makeTable, Playback, playShot, rng, still } from '@rackhouse/physics';
-import { guideFor, powerToSpeed, speedToPower } from '../src/game/guide.ts';
+import { guideFor, minElevation, powerToSpeed, speedToPower } from '../src/game/guide.ts';
 const tb = makeTable({ id: '9ft' }), R = tb.ballR;
 type P = { x: number; y: number };
 const off = (q: P, a: P, b: P) => { const dx = b.x - a.x, dy = b.y - a.y, l = dx * dx + dy * dy, k = l ? Math.max(0, Math.min(1, ((q.x - a.x) * dx + (q.y - a.y) * dy) / l)) : 0; return Math.hypot(q.x - a.x - k * dx, q.y - a.y - k * dy); };
@@ -16,4 +16,18 @@ describe('guidelines', () => {
     expect(seen).toBeGreaterThan(150);
   });
   it('power and speed turn into each other exactly', () => { for (let p = 0.01; p <= 1; p += 0.01) expect(speedToPower(powerToSpeed(p, 5.2), 5.2)).toBeCloseTo(p, 9); });
+  it('a cue over the cushion is tilted no more than it has to be', () => {
+    const deg = (x: number) => (minElevation([still(0, x, 0)], x, 0, { x: 1, y: 0 }, { side: 0, vertical: 0 }, tb) * 180) / Math.PI, end = -tb.length / 2;
+    expect(deg(end + R), 'ball frozen to the cushion').toBeGreaterThan(24); expect(deg(end + R)).toBeLessThan(29); expect(deg(end + 0.1)).toBeLessThan(13); expect(deg(end + 0.3)).toBeLessThan(5); expect(deg(0)).toBeCloseTo(2, 0);
+    // and it really does clear both the cushion and the wood behind it
+    for (const gap of [R, 0.05, 0.1, 0.2, 0.4]) { const t = Math.tan((deg(end + gap) * Math.PI) / 180); expect(R + gap * t - 0.0065, `nose, ball ${gap} m away`).toBeGreaterThan(tb.noseH); expect(R + (gap + 0.05) * t - 0.0065, `wood, ball ${gap} m away`).toBeGreaterThan(tb.noseH + 0.009); }
+  });
+  it('a line never runs through a ball without saying why', () => {
+    const r = rng(7), hx = tb.length / 2 - R, hy = tb.width / 2 - R; let through = 0, flown = 0;
+    for (let i = 0; i < 1500; i++) {
+      const c = { x: (r() - 0.5) * 2 * hx, y: (r() - 0.5) * 2 * hy }, o = { x: (r() - 0.5) * 2 * hx, y: (r() - 0.5) * 2 * hy }; if (Math.hypot(o.x - c.x, o.y - c.y) < 2.1 * R) continue; const a = Math.atan2(o.y - c.y, o.x - c.x), aim = { x: Math.cos(a), y: Math.sin(a) }, bs = [still(0, c.x, c.y), still(1, o.x, o.y)], tip = { side: 0, vertical: 0 }, cue = i % 2 ? 'break' as const : 'standard' as const;
+      const g = guideFor(bs, { aim, cueSpeed: powerToSpeed(0.3 + r() * 0.7, CUES[cue].maxSpeed), tip, elevation: minElevation(bs, c.x, c.y, aim, tip, tb), cue }, tb, 1, 'Full', null)!, p = g.paths[0].pts; if (g.ghost) continue; const crosses = p.some((q, k) => k > 0 && off(o, p[k - 1], q) < R * 1.6); if (!crosses) continue; if (g.over === 1) { flown++; expect(g.paths[0].colour).not.toBe(0xffffff); } else through++;
+    }
+    expect(through).toBe(0); expect(flown, 'some hard shots off the cushion do jump over').toBeGreaterThan(0);
+  });
 });
