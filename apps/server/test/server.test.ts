@@ -44,7 +44,7 @@ describe('parties', () => {
 
 describe('matches', () => {
   it('everyone sees the same table after every shot, players and watchers alike', async () => {
-    const s = await serve(), [a, b] = await pair(s), w = await new Bot(s.port).hello(a.party.code, 'Watcher'); a.say({ t: 'seat', id: w.you, seat: null }); a.say({ t: 'options', options: { table: { id: '7ft', pockets: 'forgiving' }, mode: '9ball', raceTo: 5 } }); await begin(a, b, w); a.auto = b.auto = true; a.play(); b.play(); await a.until(() => a.state!.phase === 'matchOver' || a.state!.shots > 40, 'the match', 25000); a.auto = b.auto = false; await new Promise((r) => setTimeout(r, 150));
+    const s = await serve(), [a, b] = await pair(s), w = await new Bot(s.port).hello(a.party.code, 'Watcher'); a.say({ t: 'seat', id: w.you, seat: null }); a.say({ t: 'options', options: { table: { id: '7ft', pockets: 'forgiving' }, mode: 'straight' } }); await begin(a, b, w); a.auto = b.auto = true; a.play(); b.play(); await a.until(() => a.state!.phase === 'matchOver' || a.state!.shots > 40, 'the match', 25000); a.auto = b.auto = false; await new Promise((r) => setTimeout(r, 150));
     expect(w.sums.length).toBeGreaterThan(5); for (const x of [a, b, w]) expect(x.sums.every((q) => q === 'ok')).toBe(true); expect(JSON.stringify(a.state)).toBe(JSON.stringify(b.state)); expect(JSON.stringify(w.state)).toBe(JSON.stringify(b.state));
   });
   it('cheating gets nowhere: wrong turn, impossible shots, made-up results', async () => {

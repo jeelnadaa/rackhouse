@@ -758,13 +758,13 @@ Tuned by automated matches ([13.6](#136-acceptance-targets)).
 
 | | Rookie | Casual | Club | Pro | Master |
 |---|---|---|---|---|---|
-| Aim error (standard deviation) | 0.37° | 0.20° | 0.133° | 0.084° | 0.041° |
+| Aim error (standard deviation) | 0.31° | 0.196° | 0.137° | 0.084° | 0.041° |
 | Speed error | 15% | 10% | 6.5% | 4% | 2.5% |
 | Spin use | Almost none | Follow, draw | Some side | Full | Full |
 | Plans ahead | This shot | 1 ball | 2 balls | 3 balls | Whole rack |
 | Plays safe | Never | Rarely | When stuck | Often | Whenever right |
 | Banks and kicks | By luck | Easy ones | Common ones | Most | Most |
-| Chance to misread a shot | 20% | 12% | 6% | 3% | 1% |
+| Chance to misread a shot | 14% | 12% | 6% | 3% | 1% |
 
 **Why this feels human.** Aim error is the same small angle on every shot, but its effect grows with distance, as it does for real players. Estimated chance of making a straight pot into a standard corner pocket:
 

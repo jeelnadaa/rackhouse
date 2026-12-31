@@ -7,7 +7,7 @@ A realistic pool and snooker game that opens in any browser, made for playing wi
 | | |
 |---|---|
 | ![An opponent on the shot](docs/pictures/opponent.jpg) | ![Snooker](docs/pictures/snooker.jpg) |
-| ![The Fun Table](docs/pictures/fun.jpg) | ![A party on a phone](docs/pictures/party.jpg) |
+| ![The Fun Table](docs/pictures/fun.jpg) | ![The sandbox on a phone](docs/pictures/sandbox-phone.jpg) |
 
 ## What works today
 
@@ -48,7 +48,7 @@ To work on it, run `pnpm dev`, which starts the game at <http://localhost:5173> 
 | Command | What it checks |
 |---|---|
 | `pnpm typecheck` | Types |
-| `pnpm test` | Physics, rules, AI, lessons, Fun Table, the party server, and the Cloudflare version in Cloudflare's own runtime. First run `pnpm build` |
+| `pnpm test` | Physics, rules, lessons, Fun Table, the party server, and the Cloudflare version in Cloudflare's own runtime. First run `pnpm build` |
 | `pnpm test:e2e` | The built game in real browsers: desktop, phone and tablet, two players online, offline, accessibility, and identical shots in Chromium, Firefox and WebKit. First run `pnpm build` and `pnpm exec playwright install` |
 | `node tools/perf.ts` | Frame rate and drawing work against the budgets |
 | `bash tools/ladder.sh 1000` | 5,000 racks of computer against computer, to check the levels |

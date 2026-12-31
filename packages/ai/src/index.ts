@@ -6,7 +6,7 @@ export const LEVELS: Level[] = ['Rookie', 'Casual', 'Club', 'Pro', 'Master'];
 interface Skill { aim: number; speed: number; tip: number; spin: number; ahead: number; safety: number; tricks: number; misread: number; looks: number; tries: number }
 /** Aim error is an angle in degrees, the same on every shot. Distance does the rest, as it does for people. */
 export const SKILL: Record<Level, Skill> = {
-  Rookie: { aim: 0.345, speed: 0.15, tip: 0.07, spin: 0, ahead: 0, safety: 0, tricks: 0, misread: 0.2, looks: 5, tries: 3 },
+  Rookie: { aim: 0.31, speed: 0.15, tip: 0.07, spin: 0, ahead: 0, safety: 0, tricks: 0, misread: 0.14, looks: 5, tries: 3 },
   Casual: { aim: 0.196, speed: 0.1, tip: 0.05, spin: 1, ahead: 0.35, safety: 0.1, tricks: 0.2, misread: 0.12, looks: 7, tries: 4 },
   Club: { aim: 0.137, speed: 0.065, tip: 0.035, spin: 2, ahead: 0.7, safety: 0.45, tricks: 0.5, misread: 0.06, looks: 9, tries: 5 },
   Pro: { aim: 0.084, speed: 0.04, tip: 0.02, spin: 3, ahead: 1, safety: 0.8, tricks: 0.8, misread: 0.03, looks: 12, tries: 7 },
